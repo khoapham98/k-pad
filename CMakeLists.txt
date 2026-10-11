@@ -6,4 +6,7 @@ project(macro-pad)
 
 target_sources(app PRIVATE 
     src/main.c
+    src/ble/ble.c
+    src/hid/hid.c
+    src/hid/hid_ble.c
 )
