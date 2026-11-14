@@ -28,12 +28,13 @@ typedef void (* fp_keymap_update_write_callback_t)(const void * p_buf, uint16_t 
 /* ========================================================================== */
 
 /**
- * @brief Send a HID input report to the central as a notification.
+ * @brief Send a HID input report to the connected central as a GATT notification.
  *
  * @param p_report Pointer to the HID report data.
  * @param report_size Size of the HID report data in bytes.
+ * @return 0 on success, otherwise a negative error code from the GATT notification.
  */
-void hid_ble_send_report(const void * p_report, uint16_t report_size);
+int hid_ble_send_report(const void * p_report, uint16_t report_size);
 
 /**
  * @brief Set the HID report descriptor.
@@ -41,15 +42,18 @@ void hid_ble_send_report(const void * p_report, uint16_t report_size);
  * @param p_data Pointer to the HID report descriptor data.
  * @param size Size of the HID report descriptor data in bytes.
  *
- * @return 0 on success, otherwise a negative error code.
+ * @return 0 on success, or -EINVAL if p_data is NULL or size is zero.
+ * 
+ * @note The descriptor data is referenced directly and is not copied.
  */
 int hid_ble_set_report_descriptor(const uint8_t * p_data, uint16_t size);
 
 /**
- * @brief Register the callback for HID keymap update writes.
+ * @brief Register the callback for keymap update data received via BLE GATT.
  *
- * @param cb Callback to invoke when keymap update data is received.
+ * @param cb Callback to invoke when keymap update data is received via GATT.
+ * @return 0 on success, or -EINVAL if cb is NULL.
  */
-void hid_ble_keymap_update_register(fp_keymap_update_write_callback_t cb);
+int hid_ble_register_keymap_update_callback(fp_keymap_update_write_callback_t cb);
 
 #endif /* _HID_BLE_H_ */

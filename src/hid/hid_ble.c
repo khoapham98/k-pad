@@ -7,6 +7,7 @@
 /* Includes                                                                   */
 /* ========================================================================== */
 #include <stdint.h>
+#include <errno.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -386,25 +387,20 @@ BT_GATT_SERVICE_DEFINE(
 /* Public Functions                                                           */
 /* ========================================================================== */
 
-void hid_ble_send_report(const void * p_report, uint16_t report_size)
+int hid_ble_send_report(const void * p_report, uint16_t report_size)
 {
     /*
      * attrs[6] is the HID Report characteristic value inside hid_service
      * (attrs[0] is the service declaration).
      */
-    int err = bt_gatt_notify(NULL, &hid_service.attrs[6], p_report, report_size);
-    if (err)
-    {
-        LOG_ERR("Failed to notify attribute (err %d)", err);
-    }
+    return bt_gatt_notify(NULL, &hid_service.attrs[6], p_report, report_size);
 }
 
 int hid_ble_set_report_descriptor(const uint8_t * p_data, uint16_t size)
 {
     if ((NULL == p_data) || (0U == size))
     {
-        LOG_ERR("Invalid report descriptor (size %u)", size);
-        return -1;
+        return -EINVAL;
     }
 
     sp_report_descriptor     = p_data;
@@ -413,13 +409,14 @@ int hid_ble_set_report_descriptor(const uint8_t * p_data, uint16_t size)
     return 0;
 }
 
-void hid_ble_keymap_update_register(fp_keymap_update_write_callback_t cb)
+int hid_ble_register_keymap_update_callback(fp_keymap_update_write_callback_t cb)
 {
-    if (cb == NULL)
+    if (NULL == cb)
     {
-        LOG_ERR("Register keymap update callback failed: NULL callback");
-        return;
+        return -EINVAL;
     }
 
     s_keymap_update_write_callback = cb;
+
+    return 0;
 }

@@ -433,7 +433,7 @@ static void hid_init(void)
         return;
     }
 
-    hid_ble_keymap_update_register(keymap_update_write_callback);
+    hid_ble_register_keymap_update_callback(keymap_update_write_callback);
 }
 
 /**
