@@ -11,7 +11,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/bluetooth/uuid.h>
-#include "hid_ble.h"
+#include "hid/hid_ble.h"
 
 LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_INF);
 

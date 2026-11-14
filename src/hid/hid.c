@@ -14,8 +14,8 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/toolchain.h>
 #include <zephyr/settings/settings.h>
-#include "../ble/ble.h"
-#include "hid_ble.h"
+#include "ble/ble.h"
+#include "hid/hid_ble.h"
 
 LOG_MODULE_REGISTER(hid, LOG_LEVEL_DBG);
 

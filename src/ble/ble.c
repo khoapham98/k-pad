@@ -12,7 +12,7 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/bluetooth/conn.h>
-#include "ble.h"
+#include "ble/ble.h"
 
 LOG_MODULE_REGISTER(ble, LOG_LEVEL_INF);
 
