@@ -1,6 +1,6 @@
 /**
  * @file hid_ble.h
- * @brief BLE HID interface
+ * @brief BLE HID transport interface
  */
 
 #ifndef _HID_BLE_H_

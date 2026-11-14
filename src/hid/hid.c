@@ -203,9 +203,9 @@ static st_hid_t s_hid =
 {
     .transport = PRV_HID_DEFAULT_TRANSPORT,
 #if (PRV_HID_DEFAULT_TRANSPORT == HID_TRANSPORT_BLE)
-    .p_api       = &s_hid_ble_api
+    .p_api     = &s_hid_ble_api
 #elif (PRV_HID_DEFAULT_TRANSPORT == HID_TRANSPORT_USB)
-    .p_api       = &s_hid_usb_api
+    .p_api     = &s_hid_usb_api
 #endif
 };
 

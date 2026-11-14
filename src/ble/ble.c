@@ -103,6 +103,8 @@ static K_TIMER_DEFINE(s_advertise_timeout_timer, fast_advertise_timeout_handler,
  */
 static void fast_advertise_timeout_handler(struct k_timer * p_timer)
 {
+    ARG_UNUSED(p_timer);
+
     k_timer_stop(&s_advertise_timeout_timer);
 
     k_work_submit(&s_stop_advertise_work);
@@ -119,6 +121,8 @@ static void fast_advertise_timeout_handler(struct k_timer * p_timer)
  */
 static void start_fast_advertise_work_handler(struct k_work * p_work)
 {
+    ARG_UNUSED(p_work);
+
     static struct bt_le_adv_param s_param =
     {
         .interval_min = PRV_BLE_MIN_FAST_ADVERTISING_INTERVAL,
@@ -150,6 +154,8 @@ static void start_fast_advertise_work_handler(struct k_work * p_work)
  */
 static void start_slow_advertise_work_handler(struct k_work * p_work)
 {
+    ARG_UNUSED(p_work);
+
     static struct bt_le_adv_param s_param =
     {
         .interval_min = PRV_BLE_MIN_SLOW_ADVERTISING_INTERVAL,
@@ -177,6 +183,8 @@ static void start_slow_advertise_work_handler(struct k_work * p_work)
  */
 static void stop_advertise_work_handler(struct k_work * p_work)
 {
+    ARG_UNUSED(p_work);
+
     int err = bt_le_adv_stop();
     if (err)
     {
@@ -197,6 +205,8 @@ static void stop_advertise_work_handler(struct k_work * p_work)
  */
 static void unpair_work_handler(struct k_work * p_work)
 {
+    ARG_UNUSED(p_work);
+
     int err = bt_unpair(BT_ID_DEFAULT, NULL);
     if (err)
     {
@@ -286,7 +296,7 @@ static void disconnected_callback(struct bt_conn * p_conn, uint8_t reason)
 static void le_param_updated_callback(struct bt_conn * p_conn, uint16_t interval,
                                       uint16_t latency, uint16_t timeout)
 {
-    LOG_INF("Conn params updated: interval=%u, latency=%u, timeout=%u",
+    LOG_DBG("Conn params updated: interval=%u, latency=%u, timeout=%u",
             interval, latency, timeout);
 
     if ((PRV_BLE_CONNECTION_LATENCY != latency) ||
@@ -306,6 +316,8 @@ static void le_param_updated_callback(struct bt_conn * p_conn, uint16_t interval
  */
 static void pairing_completed_callback(struct bt_conn * p_conn, bool bonded)
 {
+    ARG_UNUSED(p_conn);
+
     LOG_INF("Pairing completed (%s)", (bonded) ? "bonded" : "not bonded");
 }
 
@@ -317,6 +329,8 @@ static void pairing_completed_callback(struct bt_conn * p_conn, bool bonded)
  */
 static void pairing_failed_callback(struct bt_conn * p_conn, enum bt_security_err reason)
 {
+    ARG_UNUSED(p_conn);
+
     if ((BT_SECURITY_ERR_AUTH_REQUIREMENT == reason) ||
         (BT_SECURITY_ERR_PIN_OR_KEY_MISSING == reason))
     {
@@ -334,6 +348,8 @@ static void pairing_failed_callback(struct bt_conn * p_conn, enum bt_security_er
  */
 static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
 {
+    ARG_UNUSED(id);
+
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
     bt_addr_le_to_str(p_peer, addr, sizeof(addr));

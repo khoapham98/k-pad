@@ -1,6 +1,6 @@
 /**
  * @file hid_ble.c
- * @brief BLE HID implementation
+ * @brief BLE HID transport implementation
  */
 
 /* ========================================================================== */
@@ -13,7 +13,7 @@
 #include <zephyr/bluetooth/uuid.h>
 #include "hid/hid_ble.h"
 
-LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_INF);
+LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_WRN);
 
 /* ========================================================================== */
 /* Private Macros                                                             */
@@ -107,9 +107,9 @@ static ssize_t write_control_point(struct bt_conn * p_conn,
                                    const void * p_buf, uint16_t len,
                                    uint16_t offset, uint8_t flags);
 static ssize_t ble_keymap_update_write(struct bt_conn * p_conn,
-                                      const struct bt_gatt_attr * p_attr,
-                                      const void * p_buf, uint16_t len,
-                                      uint16_t offset, uint8_t flags);
+                                       const struct bt_gatt_attr * p_attr,
+                                       const void * p_buf, uint16_t len,
+                                       uint16_t offset, uint8_t flags);
 
 /* ========================================================================== */
 /* Private Variables                                                          */
@@ -211,6 +211,8 @@ static ssize_t read_input_report(struct bt_conn * p_conn,
 static void input_report_ccc_changed(const struct bt_gatt_attr * p_attr,
                                      uint16_t value)
 {
+    ARG_UNUSED(p_attr);
+
     s_notify_enabled = (value == BT_GATT_CCC_NOTIFY);
 
     LOG_DBG("Input report notify %s",
@@ -252,6 +254,11 @@ static ssize_t write_control_point(struct bt_conn * p_conn,
                                    const void * p_buf, uint16_t len,
                                    uint16_t offset, uint8_t flags)
 {
+    ARG_UNUSED(p_conn);
+    ARG_UNUSED(p_attr);
+    ARG_UNUSED(offset);
+    ARG_UNUSED(flags);
+
     /* Cast: the control point value is a single byte (0x00 or 0x01). */
     uint8_t control_point_value = *((const uint8_t *)p_buf);
 
@@ -288,6 +295,11 @@ static ssize_t ble_keymap_update_write(struct bt_conn * p_conn,
                                        const void * p_buf, uint16_t len,
                                        uint16_t offset, uint8_t flags)
 {
+    ARG_UNUSED(p_conn);
+    ARG_UNUSED(p_attr);
+    ARG_UNUSED(offset);
+    ARG_UNUSED(flags);
+
     if (NULL != s_keymap_update_write_callback)
     {
         s_keymap_update_write_callback(p_buf, len);
