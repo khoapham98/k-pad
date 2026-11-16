@@ -389,6 +389,11 @@ BT_GATT_SERVICE_DEFINE(
 
 int hid_ble_send_report(const void * p_report, uint16_t report_size)
 {
+    if ((NULL == p_report) || (0U == report_size))
+    {
+        return -EINVAL;
+    }
+
     /*
      * attrs[6] is the HID Report characteristic value inside hid_service
      * (attrs[0] is the service declaration).

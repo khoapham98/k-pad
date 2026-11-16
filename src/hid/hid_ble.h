@@ -32,7 +32,7 @@ typedef void (* fp_keymap_update_write_callback_t)(const void * p_buf, uint16_t 
  *
  * @param p_report Pointer to the HID report data.
  * @param report_size Size of the HID report data in bytes.
- * @return 0 on success, otherwise a negative error code from the GATT notification.
+ * @return 0 on success, otherwise a negative error code.
  */
 int hid_ble_send_report(const void * p_report, uint16_t report_size);
 
