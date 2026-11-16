@@ -1,6 +1,6 @@
 /**
  * @file ble.c
- * @brief BLE core implementation
+ * @brief BLE core implementation.
  */
 
 /* ========================================================================== */
@@ -22,7 +22,7 @@ LOG_MODULE_REGISTER(ble, LOG_LEVEL_INF);
 #define PRV_BLE_MIN_CONNECTION_INTERVAL         (BT_GAP_MS_TO_CONN_INTERVAL(15))    // 15 ms
 #define PRV_BLE_MAX_CONNECTION_INTERVAL         (BT_GAP_MS_TO_CONN_INTERVAL(15))    // 15 ms
 #define PRV_BLE_CONNECTION_TIMEOUT              (BT_GAP_MS_TO_CONN_TIMEOUT(1000))   // 1 s
-#define PRV_BLE_CONNECTION_LATENCY              (0)                                 // No peripheral latency.
+#define PRV_BLE_CONNECTION_LATENCY              (0)                                 // No peripheral latency
 
 /* These adv intervals are set according to Apple's guidelines */
 #define PRV_BLE_MIN_FAST_ADVERTISING_INTERVAL   (BT_GAP_MS_TO_ADV_INTERVAL(20))     // 20 ms
@@ -54,14 +54,15 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer);
 /* Private Variables                                                          */
 /* ========================================================================== */
 
-/* Advertising payload: flags, HID service UUID and the complete device name. */
-static const struct bt_data s_advertising_data[] = {
+/* Advertising payload: flags, HID service UUID and the complete device name */
+static const struct bt_data s_advertising_data[] =
+{
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
     BT_DATA_BYTES(BT_DATA_UUID16_ALL, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL)),
     BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1)
 };
 
-/* BLE connection event callbacks. */
+/* BLE connection event callbacks */
 static struct bt_conn_cb s_connection_callback =
 {
     .connected        = connected_callback,
@@ -69,7 +70,7 @@ static struct bt_conn_cb s_connection_callback =
     .le_param_updated = le_param_updated_callback
 };
 
-/* BLE pairing and bonding event callbacks. */
+/* BLE pairing and bonding event callbacks */
 static struct bt_conn_auth_info_cb s_auth_callback =
 {
     .pairing_complete = pairing_completed_callback,
@@ -372,7 +373,6 @@ int ble_init(void)
     if (IS_ENABLED(CONFIG_BT_SETTINGS))
     {
         err = settings_load_subtree("bt");
-
         if (err)
         {
             LOG_ERR("Failed to load Bluetooth settings (err %d)", err);

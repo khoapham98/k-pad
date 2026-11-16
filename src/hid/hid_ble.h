@@ -1,6 +1,6 @@
 /**
  * @file hid_ble.h
- * @brief BLE HID transport interface
+ * @brief BLE HID transport interface.
  */
 
 #ifndef HID_BLE_H
@@ -21,7 +21,7 @@
  * @param p_buf Buffer containing the keymap update packet.
  * @param len Length of the received data.
  */
-typedef void (* fp_keymap_update_write_callback_t)(const void * p_buf, uint16_t len);
+typedef void (*fp_keymap_update_write_callback_t)(const void * p_buf, uint16_t len);
 
 /* ========================================================================== */
 /* Public Functions                                                           */

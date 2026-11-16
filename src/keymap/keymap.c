@@ -244,11 +244,10 @@ static void keymap_update_write_callback(const void * p_buf, uint16_t len)
 
     memcpy(&packet, p_buf, len);
 
-    int put_ret = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
-
-    if (0 != put_ret)
+    int err = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
+    if (err)
     {
-        LOG_WRN("Keymap message queue full, packet dropped (err %d)", put_ret);
+        LOG_WRN("Keymap message queue full, packet dropped (err %d)", err);
     }
 }
 
@@ -257,6 +256,8 @@ static void keymap_update_write_callback(const void * p_buf, uint16_t len)
  *
  * @param p_packet Pointer to the keymap update packet.
  * @return 0 on success, -EINVAL if the packet is NULL or its key ID is out of range.
+ * 
+ * @note The caller must lock s_keymap_reports_mutex before calling this function.
  */
 static int keymap_apply_update_packet(const st_keymap_update_packet_t * p_packet)
 {
@@ -296,49 +297,47 @@ static void keymap_thread(void * p1, void * p2, void * p3)
     {
         st_keymap_update_packet_t packet = {0};
 
-        int ret = k_msgq_get(&s_keymap_update_msgq,
+        int err = k_msgq_get(&s_keymap_update_msgq,
                              &packet,
                              K_FOREVER);
-
-        if (0 == ret)
+        if (err)
+        {
+            LOG_ERR("Keymap message queue get failed (err %d)", err);
+        }
+        else
         {
             k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
 
-            int ret = keymap_apply_update_packet(&packet);
+            err = keymap_apply_update_packet(&packet);
 
             const st_hid_input_report_t report_snapshot = s_keymap_reports[packet.key_id];
 
             k_mutex_unlock(&s_keymap_reports_mutex);
 
-            if (0 == ret)
+            if (err)
+            {
+                LOG_WRN("Keymap update rejected (key_id %u, err %d)",
+                        packet.key_id, err);
+            }
+            else
             {
                 LOG_HEXDUMP_DBG(&report_snapshot,
                                 sizeof(report_snapshot),
                                 sp_settings_keys[packet.key_id]);
 
-                ret = settings_save_one(sp_settings_keys[packet.key_id],
+                err = settings_save_one(sp_settings_keys[packet.key_id],
                                         &report_snapshot,
                                         HID_INPUT_REPORT_SIZE_BYTES);
-
-                if (0 == ret)
+                if (err)
                 {
-                    LOG_INF("Saved %s", sp_settings_keys[packet.key_id]);
+                    LOG_ERR("Save %s failed (err %d)",
+                            sp_settings_keys[packet.key_id], err);
                 }
                 else
                 {
-                    LOG_ERR("Save %s failed (err %d)",
-                            sp_settings_keys[packet.key_id], ret);
+                    LOG_DBG("Saved %s", sp_settings_keys[packet.key_id]);
                 }
             }
-            else
-            {
-                LOG_WRN("Keymap update rejected (key_id %u, err %d)",
-                        packet.key_id, ret);
-            }
-        }
-        else
-        {
-            LOG_ERR("Keymap message queue get failed (err %d)", ret);
         }
     }
 }

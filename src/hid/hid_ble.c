@@ -1,6 +1,6 @@
 /**
  * @file hid_ble.c
- * @brief BLE HID transport implementation
+ * @brief BLE HID transport implementation.
  */
 
 /* ========================================================================== */
@@ -20,7 +20,7 @@ LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_WRN);
 /* Private Macros                                                             */
 /* ========================================================================== */
 
-/* 128-bit UUID of the keymap GATT service. */
+/* 128-bit UUID of the keymap GATT service */
 #define PRV_BT_UUID_KEYMAP_SERVICE \
     BT_UUID_DECLARE_128(BT_UUID_128_ENCODE(\
         0x8f3a0000, 0x7b2c, 0x4d91, 0xa6e4, 0x123456789abc))
@@ -37,49 +37,57 @@ LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_WRN);
 /* Private Type Definitions                                                   */
 /* ========================================================================== */
 
-/* HID information characteristic flag values. */
+/**
+ * @brief HID information characteristic flag values.
+ */
 enum
 {
-    HID_BLE_INFO_REMOTE_WAKE          = 0x01,   // Device can send a wake signal to the host.
-    HID_BLE_INFO_NORMALLY_CONNECTABLE = 0x02    // Device advertises when bonded but not connected.
+    HID_BLE_INFO_REMOTE_WAKE          = 0x01,   // Device can send a wake signal to the host
+    HID_BLE_INFO_NORMALLY_CONNECTABLE = 0x02    // Device advertises when bonded but not connected
 };
 
-/* HID report types used by the report reference descriptor. */
+/**
+ * @brief HID report types used by the report reference descriptor.
+ */
 enum
 {
-    HID_BLE_REPORT_INPUT   = 0x01,  // Input report.
-    HID_BLE_REPORT_OUTPUT  = 0x02,  // Output report.
-    HID_BLE_REPORT_FEATURE = 0x03   // Feature report.
+    HID_BLE_REPORT_INPUT   = 0x01,  // Input report
+    HID_BLE_REPORT_OUTPUT  = 0x02,  // Output report
+    HID_BLE_REPORT_FEATURE = 0x03   // Feature report
 };
 
-/* HID control point values. */
+/**
+ * @brief HID control point values.
+ */
 enum
 {
-    HID_BLE_CONTROL_POINT_EXIT_SUSPEND = 0x00,  // Host exits the suspend state.
-    HID_BLE_CONTROL_POINT_SUSPEND      = 0x01   // Host enters the suspend state.
+    HID_BLE_CONTROL_POINT_EXIT_SUSPEND = 0x00,  // Host exits the suspend state
+    HID_BLE_CONTROL_POINT_SUSPEND      = 0x01   // Host enters the suspend state
 };
 
-/* 
- * HID information data.
+/**
+ * @brief HID information data.
+ *
  * Packed to prevent compiler padding and ensure the layout matches
  * the fixed HID specification format.
  */
 typedef struct __packed
 {
-    const uint16_t version;   // Version number of the base USB HID specification.
-    const uint8_t  code;      // Country code for the HID device.
-    const uint8_t  flags;     // HID information flags.
+    const uint16_t version;   // Version number of the base USB HID specification
+    const uint8_t  code;      // Country code for the HID device
+    const uint8_t  flags;     // HID information flags
 } st_hid_ble_info_t;
 
-/*
- * HID report reference descriptor data.
+/**
+ * @brief HID report reference descriptor data.
+ *
  * Packed to prevent compiler padding and ensure the layout matches
  * the fixed HID specification format.
  */
 typedef struct __packed
 {
-    const uint8_t id;         // Report identifier.
-    const uint8_t type;       // Report type.
+    const uint8_t id;         // Report identifier
+    const uint8_t type;       // Report type
 } st_hid_ble_report_ref_t;
 
 /* ========================================================================== */
@@ -116,31 +124,31 @@ static ssize_t ble_keymap_update_write(struct bt_conn * p_conn,
 /* Private Variables                                                          */
 /* ========================================================================== */
 
-/* HID information. */
+/* HID information */
 static st_hid_ble_info_t s_hid_ble_info =
 {
     .version = 0x0000U,
     .code    = 0x00U,
-    .flags   = (uint8_t) HID_BLE_INFO_NORMALLY_CONNECTABLE  // Enum constant (0x02) fits in uint8_t.
+    .flags   = (uint8_t) HID_BLE_INFO_NORMALLY_CONNECTABLE  // Enum constant (0x02) fits in uint8_t
 };
 
-/* HID report reference. */
+/* HID report reference */
 static st_hid_ble_report_ref_t s_hid_ble_report_ref =
 {
     .id   = 0x00U,
-    .type = (uint8_t) HID_BLE_REPORT_INPUT  // Enum constant (0x01) fits in uint8_t.
+    .type = (uint8_t) HID_BLE_REPORT_INPUT  // Enum constant (0x01) fits in uint8_t
 };
 
-/* Pointer to the HID report descriptor. */
+/* Pointer to the HID report descriptor */
 static const uint8_t * sp_report_descriptor;
 
-/* Size of the HID report descriptor in bytes. */
+/* Size of the HID report descriptor in bytes */
 static uint16_t s_report_descriptor_size;
 
-/* Callback for handling keymap update write data. */
+/* Callback for handling keymap update write data */
 static fp_keymap_update_write_callback_t s_keymap_update_write_callback = NULL;
 
-/* True when the central has enabled notifications for the HID input report. */
+/* True when the central has enabled notifications for the HID input report */
 static bool s_notify_enabled = false;
 
 /* ========================================================================== */
@@ -260,7 +268,7 @@ static ssize_t write_control_point(struct bt_conn * p_conn,
     ARG_UNUSED(offset);
     ARG_UNUSED(flags);
 
-    /* Cast: the control point value is a single byte (0x00 or 0x01). */
+    /* Cast: the control point value is a single byte (0x00 or 0x01) */
     const uint8_t control_point_value = *((const uint8_t *)p_buf);
 
     switch (control_point_value)

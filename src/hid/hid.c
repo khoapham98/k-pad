@@ -9,7 +9,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <errno.h>
-#include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include "ble/ble.h"
 #include "hid/hid_ble.h"
