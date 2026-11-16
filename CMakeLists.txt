@@ -10,6 +10,7 @@ target_sources(app PRIVATE
     src/hid/hid.c
     src/hid/hid_ble.c
     src/keymap/keymap.c
+    src/kbd/kbd.c
 )
 
 target_include_directories(app PRIVATE
