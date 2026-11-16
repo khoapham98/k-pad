@@ -63,7 +63,7 @@ typedef void (*fp_keymap_update_callback_t)(const void * p_buf, uint16_t len);
  * @note A release (empty) report is sent automatically after the requested
  *       report. No separate release report is required.
  */
-int hid_send_report(st_hid_input_report_t report);
+int hid_send_report(const st_hid_input_report_t report);
 
 /**
  * @brief Register the callback for keymap update data received from the host.

@@ -66,9 +66,9 @@ enum
  */
 typedef struct __packed
 {
-    uint16_t version;   // Version number of the base USB HID specification.
-    uint8_t  code;      // Country code for the HID device.
-    uint8_t  flags;     // HID information flags.
+    const uint16_t version;   // Version number of the base USB HID specification.
+    const uint8_t  code;      // Country code for the HID device.
+    const uint8_t  flags;     // HID information flags.
 } st_hid_ble_info_t;
 
 /*
@@ -78,8 +78,8 @@ typedef struct __packed
  */
 typedef struct __packed
 {
-    uint8_t id;         // Report identifier.
-    uint8_t type;       // Report type.
+    const uint8_t id;         // Report identifier.
+    const uint8_t type;       // Report type.
 } st_hid_ble_report_ref_t;
 
 /* ========================================================================== */
@@ -261,7 +261,7 @@ static ssize_t write_control_point(struct bt_conn * p_conn,
     ARG_UNUSED(flags);
 
     /* Cast: the control point value is a single byte (0x00 or 0x01). */
-    uint8_t control_point_value = *((const uint8_t *)p_buf);
+    const uint8_t control_point_value = *((const uint8_t *)p_buf);
 
     switch (control_point_value)
     {
@@ -387,7 +387,7 @@ BT_GATT_SERVICE_DEFINE(
 /* Public Functions                                                           */
 /* ========================================================================== */
 
-int hid_ble_send_report(const void * p_report, uint16_t report_size)
+int hid_ble_send_report(const void * p_report, const uint16_t report_size)
 {
     if ((NULL == p_report) || (0U == report_size))
     {
@@ -402,7 +402,7 @@ int hid_ble_send_report(const void * p_report, uint16_t report_size)
 }
 
 int hid_ble_set_report_descriptor(const uint8_t * p_report_desc,
-                                  uint16_t report_desc_size)
+                                  const uint16_t report_desc_size)
 {
     if ((NULL == p_report_desc) || (0U == report_desc_size))
     {

@@ -24,6 +24,7 @@
  * @param p_report Pointer to receive the HID report.
  * @return 0 on success, otherwise a negative error code.
  */
-int get_hid_report(uint8_t key_id, uint8_t timeout_ms, st_hid_input_report_t * p_report);
+int get_hid_report(const uint8_t key_id, const uint8_t timeout_ms,
+                   st_hid_input_report_t * p_report);
 
 #endif /* KEYMAP_H */

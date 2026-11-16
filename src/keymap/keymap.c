@@ -184,7 +184,7 @@ static int keymap_settings_set(const char * p_name, size_t len,
 
     uint8_t report_buffer[HID_INPUT_REPORT_SIZE_BYTES] = {0};
 
-    ssize_t bytes_read = read_cb(p_cb_arg, report_buffer, len);
+    const ssize_t bytes_read = read_cb(p_cb_arg, report_buffer, len);
 
     if (bytes_read < 0)
     {
@@ -200,7 +200,7 @@ static int keymap_settings_set(const char * p_name, size_t len,
     }
 
     /* Settings provides a key name; resolve it to the report-table index */
-    int key_id = keymap_find_key_id(p_name);
+    const int key_id = keymap_find_key_id(p_name);
 
     if (APP_KEY_ID_INVALID == key_id)
     {
@@ -306,7 +306,7 @@ static void keymap_thread(void * p1, void * p2, void * p3)
 
             int ret = keymap_apply_update_packet(&packet);
 
-            st_hid_input_report_t report_snapshot = s_keymap_reports[packet.key_id];
+            const st_hid_input_report_t report_snapshot = s_keymap_reports[packet.key_id];
 
             k_mutex_unlock(&s_keymap_reports_mutex);
 
@@ -365,7 +365,8 @@ static void keymap_init(void)
 /* Public Functions                                                           */
 /* ========================================================================== */
 
-int get_hid_report(uint8_t key_id, uint8_t timeout_ms, st_hid_input_report_t * p_report)
+int get_hid_report(const uint8_t key_id, const uint8_t timeout_ms,
+                   st_hid_input_report_t * p_report)
 {
     if ((NULL == p_report) || (key_id >= APP_MACRO_PAD_KEY_COUNT))
     {

@@ -57,7 +57,7 @@ typedef struct
      * @note The descriptor data is referenced directly and is not copied.
      */
     int (*set_report_descriptor)(const uint8_t * p_report_desc,
-                                 uint16_t report_desc_size);
+                                 const uint16_t report_desc_size);
 
     /**
      * @brief Send a HID report.
@@ -66,7 +66,7 @@ typedef struct
      * @param report_size Size of the HID report data in bytes.
      * @return 0 on success, otherwise a negative error code.
      */
-    int (*send_report)(const void * p_report, uint16_t report_size);
+    int (*send_report)(const void * p_report, const uint16_t report_size);
 } st_hid_api_t;
 
 /**
@@ -153,7 +153,7 @@ int hid_register_keymap_callback(fp_keymap_update_callback_t cb)
     return err;
 }
 
-int hid_send_report(st_hid_input_report_t report)
+int hid_send_report(const st_hid_input_report_t report)
 {
     static const st_hid_input_report_t s_release_report = {0};
 

@@ -34,7 +34,7 @@ typedef void (* fp_keymap_update_write_callback_t)(const void * p_buf, uint16_t 
  * @param report_size Size of the HID report data in bytes.
  * @return 0 on success, otherwise a negative error code.
  */
-int hid_ble_send_report(const void * p_report, uint16_t report_size);
+int hid_ble_send_report(const void * p_report, const uint16_t report_size);
 
 /**
  * @brief Set the HID report descriptor.
@@ -46,7 +46,7 @@ int hid_ble_send_report(const void * p_report, uint16_t report_size);
  * @note The descriptor data is referenced directly and is not copied.
  */
 int hid_ble_set_report_descriptor(const uint8_t * p_report_desc,
-                                  uint16_t report_desc_size);
+                                  const uint16_t report_desc_size);
 
 /**
  * @brief Register the callback for keymap update data received via BLE GATT.

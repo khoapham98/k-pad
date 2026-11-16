@@ -55,7 +55,7 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer);
 /* ========================================================================== */
 
 /* Advertising payload: flags, HID service UUID and the complete device name. */
-static struct bt_data s_advertising_data[] = {
+static const struct bt_data s_advertising_data[] = {
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
     BT_DATA_BYTES(BT_DATA_UUID16_ALL, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL)),
     BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1)
@@ -123,7 +123,7 @@ static void start_fast_advertise_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
 
-    static struct bt_le_adv_param s_param =
+    static const struct bt_le_adv_param s_param =
     {
         .interval_min = PRV_BLE_MIN_FAST_ADVERTISING_INTERVAL,
         .interval_max = PRV_BLE_MAX_FAST_ADVERTISING_INTERVAL,
@@ -156,7 +156,7 @@ static void start_slow_advertise_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
 
-    static struct bt_le_adv_param s_param =
+    static const struct bt_le_adv_param s_param =
     {
         .interval_min = PRV_BLE_MIN_SLOW_ADVERTISING_INTERVAL,
         .interval_max = PRV_BLE_MAX_SLOW_ADVERTISING_INTERVAL,
@@ -225,7 +225,7 @@ static void unpair_work_handler(struct k_work * p_work)
  */
 static void request_connection_param(struct bt_conn * p_conn)
 {
-    static struct bt_le_conn_param s_param =
+    static const struct bt_le_conn_param s_param =
     {
         .interval_min = PRV_BLE_MIN_CONNECTION_INTERVAL,
         .interval_max = PRV_BLE_MAX_CONNECTION_INTERVAL,
