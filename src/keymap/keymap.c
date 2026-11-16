@@ -25,7 +25,7 @@ LOG_MODULE_REGISTER(keymap, LOG_LEVEL_WRN);
 #define PRV_KEYMAP_THREAD_STACK_SIZE_BYTES      (1024U) // Keymap thread stack size
 #define PRV_KEYMAP_THREAD_PRIORITY              (10)    // Keymap thread priority
 
-#define PRV_KEYMAP_UPDATE_QUEUE_MAX_PACKETS     (10U)   // Maximum number of pending update packets
+#define PRV_KEYMAP_UPDATE_MSGQ_MAX_PACKETS      (10U)   // Maximum number of pending update packets
 #define PRV_KEYMAP_UPDATE_PACKET_SIZE_BYTES     (8U)    // Keymap update packet size
 
 /* ========================================================================== */
@@ -62,11 +62,11 @@ static int keymap_settings_set(const char * p_name, size_t len,
 /* Private Variables                                                          */
 /* ========================================================================== */
 
-/* Queue for keymap update packets received from transport callbacks */
+/* Message queue for keymap update packets received from transport callbacks */
 K_MSGQ_DEFINE(
-    s_keymap_update_queue,
+    s_keymap_update_msgq,
     sizeof(st_keymap_update_packet_t),
-    PRV_KEYMAP_UPDATE_QUEUE_MAX_PACKETS,
+    PRV_KEYMAP_UPDATE_MSGQ_MAX_PACKETS,
     1
 );
 
@@ -244,11 +244,11 @@ static void keymap_update_write_callback(const void * p_buf, uint16_t len)
 
     memcpy(&packet, p_buf, len);
 
-    int put_ret = k_msgq_put(&s_keymap_update_queue, &packet, K_NO_WAIT);
+    int put_ret = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
 
     if (0 != put_ret)
     {
-        LOG_WRN("Keymap queue full, packet dropped (err %d)", put_ret);
+        LOG_WRN("Keymap message queue full, packet dropped (err %d)", put_ret);
     }
 }
 
@@ -278,7 +278,7 @@ static int keymap_apply_update_packet(const st_keymap_update_packet_t * p_packet
 /**
  * @brief Keymap thread entry.
  *
- * Apply queued keymap updates and save them to settings.
+ * Process keymap updates from the message queue and save them to settings.
  *
  * @param p1 Unused.
  * @param p2 Unused.
@@ -296,7 +296,7 @@ static void keymap_thread(void * p1, void * p2, void * p3)
     {
         st_keymap_update_packet_t packet = {0};
 
-        int ret = k_msgq_get(&s_keymap_update_queue,
+        int ret = k_msgq_get(&s_keymap_update_msgq,
                              &packet,
                              K_FOREVER);
 
@@ -338,7 +338,7 @@ static void keymap_thread(void * p1, void * p2, void * p3)
         }
         else
         {
-            LOG_ERR("Keymap queue get failed (err %d)", ret);
+            LOG_ERR("Keymap message queue get failed (err %d)", ret);
         }
     }
 }
