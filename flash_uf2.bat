@@ -20,7 +20,7 @@ if "%~1"=="" (
 
 REM Check file exists
 if not exist "!UF2_FILE!" (
-    echo [ERROR] File not found: !UF2_FILE!
+    echo [ERR ] File not found: !UF2_FILE!
     if "%~1"=="" (
         echo [HINT] Make sure you have built the project first
         echo        Run: west build -b ^<your_board^>
@@ -41,7 +41,7 @@ for %%D in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do (
         REM Check for UF2 bootloader indicators
         if exist %%D:\INFO_UF2.TXT (
             set UF2_DRIVE=%%D:
-            echo [OK] Found UF2 bootloader at !UF2_DRIVE!
+            echo [ OK ] Found UF2 bootloader at !UF2_DRIVE!
             goto :COPY_FILE
         )
         if exist %%D:\INDEX.HTM (
@@ -49,7 +49,7 @@ for %%D in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do (
             findstr /C:"UF2" %%D:\INDEX.HTM >nul 2>&1
             if !errorlevel! equ 0 (
                 set UF2_DRIVE=%%D:
-                echo [OK] Found UF2 bootloader at !UF2_DRIVE!
+                echo [ OK ] Found UF2 bootloader at !UF2_DRIVE!
                 goto :COPY_FILE
             )
         )
@@ -59,7 +59,7 @@ for %%D in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do (
 REM If not found, wait and retry
 set /a WAIT_COUNT+=1
 if %WAIT_COUNT% gtr %TIMEOUT_SEC% (
-    echo [ERROR] Timeout! UF2 bootloader drive not found
+    echo [ERR ] Timeout! UF2 bootloader drive not found
     echo [HINT] Make sure board is in UF2 bootloader mode:
     echo        - nRF52/RP2040: Double-click RESET button
     echo        - SAMD: Double-tap RESET button
@@ -76,17 +76,17 @@ echo [INFO] Flashing to %UF2_DRIVE%...
 copy /Y "!UF2_FILE!" "%UF2_DRIVE%\" >nul
 
 if errorlevel 1 (
-    echo [ERROR] Copy failed
+    echo [ERR ] Copy failed
     exit /b 1
 )
 
-echo [OK] Flash successful!
+echo [ OK ] Flash successful!
 echo [INFO] Board will reset automatically
 
 REM Wait for drive to disappear (board reset)
 timeout /t 2 /nobreak >nul
 if not exist %UF2_DRIVE%\ (
-    echo [OK] Board has reset
+    echo [ OK ] Board has reset
 ) else (
     echo [INFO] Board should reset shortly
 )
