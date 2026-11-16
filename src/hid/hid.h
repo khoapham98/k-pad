@@ -3,8 +3,8 @@
  * @brief HID subsystem interface.
  */
 
-#ifndef _HID_H_
-#define _HID_H_
+#ifndef HID_H
+#define HID_H
 
 /* ========================================================================== */
 /* Includes                                                                   */
@@ -80,4 +80,4 @@ int hid_register_keymap_callback(fp_keymap_update_callback_t cb);
  */
 int hid_setup(void);
 
-#endif /* _HID_H_ */
+#endif /* HID_H */

@@ -3,8 +3,8 @@
  * @brief BLE core interface
  */
 
-#ifndef _BLE_H_
-#define _BLE_H_
+#ifndef BLE_H
+#define BLE_H
 
 /* ========================================================================== */
 /* Includes                                                                   */
@@ -22,4 +22,4 @@
  */
 int ble_init(void);
 
-#endif /* _BLE_H_ */
+#endif /* BLE_H */

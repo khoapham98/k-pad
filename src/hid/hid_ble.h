@@ -3,8 +3,8 @@
  * @brief BLE HID transport interface
  */
 
-#ifndef _HID_BLE_H_
-#define _HID_BLE_H_
+#ifndef HID_BLE_H
+#define HID_BLE_H
 
 /* ========================================================================== */
 /* Includes                                                                   */
@@ -56,4 +56,4 @@ int hid_ble_set_report_descriptor(const uint8_t * p_data, uint16_t size);
  */
 int hid_ble_register_keymap_update_callback(fp_keymap_update_write_callback_t cb);
 
-#endif /* _HID_BLE_H_ */
+#endif /* HID_BLE_H */

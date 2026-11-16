@@ -3,8 +3,8 @@
  * @brief Provide an interface for retrieving keymap reports.
  */
 
-#ifndef _KEYMAP_H_
-#define _KEYMAP_H_
+#ifndef KEYMAP_H
+#define KEYMAP_H
 
 /* ========================================================================== */
 /* Includes                                                                   */
@@ -26,4 +26,4 @@
  */
 int get_hid_report(uint8_t key_id, uint8_t timeout_ms, st_hid_input_report_t * p_report);
 
-#endif /* _KEYMAP_H_ */
+#endif /* KEYMAP_H */

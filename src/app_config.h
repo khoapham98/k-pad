@@ -3,8 +3,8 @@
  * @brief Define application configuration and macro-pad key identifiers.
  */
 
-#ifndef _APP_CONFIG_H_
-#define _APP_CONFIG_H_
+#ifndef APP_CONFIG_H
+#define APP_CONFIG_H
 
 /* ========================================================================== */
 /* Macros                                                                     */
@@ -24,4 +24,4 @@
 
 #define APP_KEY_ID_INVALID      (0xFFU)     // Invalid key ID
 
-#endif /* _APP_CONFIG_H_ */
+#endif /* APP_CONFIG_H */
