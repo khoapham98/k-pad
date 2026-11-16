@@ -39,14 +39,14 @@ int hid_ble_send_report(const void * p_report, uint16_t report_size);
 /**
  * @brief Set the HID report descriptor.
  *
- * @param p_data Pointer to the HID report descriptor data.
- * @param size Size of the HID report descriptor data in bytes.
+ * @param p_report_desc Pointer to the HID report descriptor data.
+ * @param report_desc_size Size of the HID report descriptor data in bytes.
+ * @return 0 on success, or -EINVAL if p_report_desc is NULL or size is zero.
  *
- * @return 0 on success, or -EINVAL if p_data is NULL or size is zero.
- * 
  * @note The descriptor data is referenced directly and is not copied.
  */
-int hid_ble_set_report_descriptor(const uint8_t * p_data, uint16_t size);
+int hid_ble_set_report_descriptor(const uint8_t * p_report_desc,
+                                  uint16_t report_desc_size);
 
 /**
  * @brief Register the callback for keymap update data received via BLE GATT.

@@ -50,13 +50,14 @@ typedef struct
     /**
      * @brief Set the HID report descriptor.
      *
-     * @param p_data Pointer to the HID report descriptor data.
-     * @param size Size of the HID report descriptor data in bytes.
+     * @param p_report_desc Pointer to the HID report descriptor data.
+     * @param report_desc_size Size of the HID report descriptor data in bytes.
      * @return 0 on success, otherwise a negative error code.
      *
      * @note The descriptor data is referenced directly and is not copied.
      */
-    int (*set_report_descriptor)(const uint8_t * p_data, uint16_t size);
+    int (*set_report_descriptor)(const uint8_t * p_report_desc,
+                                 uint16_t report_desc_size);
 
     /**
      * @brief Send a HID report.

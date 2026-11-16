@@ -401,15 +401,16 @@ int hid_ble_send_report(const void * p_report, uint16_t report_size)
     return bt_gatt_notify(NULL, &hid_service.attrs[6], p_report, report_size);
 }
 
-int hid_ble_set_report_descriptor(const uint8_t * p_data, uint16_t size)
+int hid_ble_set_report_descriptor(const uint8_t * p_report_desc,
+                                  uint16_t report_desc_size)
 {
-    if ((NULL == p_data) || (0U == size))
+    if ((NULL == p_report_desc) || (0U == report_desc_size))
     {
         return -EINVAL;
     }
 
-    sp_report_descriptor     = p_data;
-    s_report_descriptor_size = size;
+    sp_report_descriptor     = p_report_desc;
+    s_report_descriptor_size = report_desc_size;
 
     return 0;
 }
