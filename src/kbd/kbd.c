@@ -299,6 +299,15 @@ static void kbd_long_press_handler(const uint8_t key_id)
     }
 }
 
+/**
+ * @brief Handle a normal press event.
+ *
+ * Fetch the HID input report mapped to the pressed key and send it to the
+ * host. If either step fails, the error is logged and the press is dropped;
+ * no retry is attempted.
+ *
+ * @param key_id ID of the key that was pressed.
+ */
 static void kbd_normal_press_handler(const uint8_t key_id)
 {
     st_hid_input_report_t report = {0};
