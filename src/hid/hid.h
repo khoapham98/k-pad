@@ -22,6 +22,13 @@
 /* Reserved byte of the input report */
 #define HID_RESERVED_BYTE               (0x00U)
 
+/* HID transport identifiers used for compile-time selection */
+#define HID_TRANSPORT_BLE               (0U)
+#define HID_TRANSPORT_USB               (1U)
+
+/* Default HID transport selected at build time */
+#define HID_DEFAULT_TRANSPORT           (HID_TRANSPORT_BLE)
+
 /* ========================================================================== */
 /*  Type Definitions                                                          */
 /* ========================================================================== */
@@ -53,6 +60,13 @@ typedef void (*fp_keymap_update_callback_t)(const void * p_buf, uint16_t len);
 /* ========================================================================== */
 /* Public Functions                                                           */
 /* ========================================================================== */
+
+/**
+ * @brief Get the currently active HID transport.
+ *
+ * @return Active transport, either HID_TRANSPORT_BLE or HID_TRANSPORT_USB.
+ */
+uint8_t hid_get_current_transport(void);
 
 /**
  * @brief Send a HID input report through the selected transport.

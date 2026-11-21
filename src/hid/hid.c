@@ -17,17 +17,6 @@
 LOG_MODULE_REGISTER(hid, LOG_LEVEL_DBG);
 
 /* ========================================================================== */
-/* Private Macros                                                             */
-/* ========================================================================== */
-
-/* HID transport identifiers used for compile-time selection */
-#define PRV_HID_TRANSPORT_BLE       (0U)
-#define PRV_HID_TRANSPORT_USB       (1U)
-
-/* Default HID transport selected at build time */
-#define PRV_HID_DEFAULT_TRANSPORT   (PRV_HID_TRANSPORT_BLE)
-
-/* ========================================================================== */
 /* Private Type Definitions                                                   */
 /* ========================================================================== */
 
@@ -127,19 +116,24 @@ static const st_hid_api_t s_hid_ble_api =
 /* Active HID transport configuration */
 static st_hid_t s_hid =
 {
-    .transport = PRV_HID_DEFAULT_TRANSPORT,
-#if (PRV_HID_DEFAULT_TRANSPORT == PRV_HID_TRANSPORT_BLE)
+    .transport = HID_DEFAULT_TRANSPORT,
+#if (HID_DEFAULT_TRANSPORT == HID_TRANSPORT_BLE)
     .p_api     = &s_hid_ble_api
-#elif (PRV_HID_DEFAULT_TRANSPORT == PRV_HID_TRANSPORT_USB)
+#elif (HID_DEFAULT_TRANSPORT == HID_TRANSPORT_USB)
     .p_api     = &s_hid_usb_api
 #else
 #error "Unsupported HID transport"
-#endif
+#endif /* (HID_DEFAULT_TRANSPORT == HID_TRANSPORT_BLE) */
 };
 
 /* ========================================================================== */
 /* Public Functions                                                           */
 /* ========================================================================== */
+
+uint8_t hid_get_current_transport(void)
+{
+    return s_hid.transport;
+}
 
 int hid_register_keymap_callback(fp_keymap_update_callback_t cb)
 {

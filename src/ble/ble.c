@@ -332,12 +332,6 @@ static void pairing_failed_callback(struct bt_conn * p_conn, enum bt_security_er
 {
     ARG_UNUSED(p_conn);
 
-    if ((BT_SECURITY_ERR_AUTH_REQUIREMENT == reason) ||
-        (BT_SECURITY_ERR_PIN_OR_KEY_MISSING == reason))
-    {
-        k_work_submit(&s_unpair_work);
-    }
-
     LOG_WRN("Pairing failed (reason %d)", reason);
 }
 
@@ -361,6 +355,25 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
 /* ========================================================================== */
 /* Public Functions                                                           */
 /* ========================================================================== */
+
+int ble_unpair(void)
+{
+    if (false == bt_is_ready())
+    {
+        LOG_ERR("Bluetooth is not ready");
+        return -EAGAIN;
+    }
+
+    int ret = k_work_submit(&s_unpair_work);
+
+    if ((0 == ret) || (1 == ret) || (2 == ret))
+    {
+        ret = 0;
+    }
+
+    return ret;
+}
+
 int ble_init(void)
 {
     int err = bt_enable(NULL);

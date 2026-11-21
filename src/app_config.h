@@ -24,4 +24,7 @@
 
 #define APP_KEY_ID_INVALID      (0xFFU)     // Invalid key ID
 
+/* ID of the function key */
+#define APP_KEY_ID_FUNCTION     (APP_KEY_ID_0)
+
 #endif /* APP_CONFIG_H */

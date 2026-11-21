@@ -16,6 +16,7 @@
 #include "hid/hid.h"
 #include "keymap/keymap.h"
 #include "kbd/kbd.h"
+#include "ble/ble.h"
 
 LOG_MODULE_REGISTER(kbd, LOG_LEVEL_DBG);
 
@@ -99,6 +100,7 @@ typedef struct st_kbd_press_event
 /* ========================================================================== */
 static uint8_t key_code_to_key_id(const uint16_t key_code);
 static void kbd_input_callback(struct input_event * p_event, void * p_user_data);
+static void kbd_long_press_handler(const uint8_t key_id);
 static void kbd_normal_press_handler(const uint8_t key_id);
 static void kbd_emit_press_event(const uint8_t key_id, const e_press_type_t press_type);
 static bool kbd_has_pending_double_press(void);
@@ -252,6 +254,51 @@ static void kbd_input_callback(struct input_event * p_event, void * p_user_data)
     }
 }
 
+/**
+ * @brief Handle a long press event.
+ *
+ * Only the function key (APP_KEY_ID_FUNCTION) is handled; long presses on
+ * any other key are ignored.
+ *
+ * When BLE is the active HID transport, this requests removal of the
+ * current bond. Long press is not yet supported when USB is the active
+ * transport, so the event is ignored in that case.
+ *
+ * @param key_id ID of the key that was long-pressed.
+ */
+static void kbd_long_press_handler(const uint8_t key_id)
+{
+    if (key_id >= APP_MACRO_PAD_KEY_COUNT)
+    {
+        LOG_ERR("Invalid key ID (key id %u)", key_id);
+        return;
+    }
+
+    if (APP_KEY_ID_FUNCTION != key_id)
+    {
+        LOG_DBG("Long press ignored: key %u is not the function key", key_id);
+        return;
+    }
+
+    const uint8_t current_hid_transport = hid_get_current_transport();
+
+    switch (current_hid_transport)
+    {
+        case HID_TRANSPORT_BLE:
+        {
+            int err = ble_unpair();
+            if (err)
+            {
+                LOG_ERR("Failed to request BLE unpair (err %d)", err);
+            }
+            break;
+        }
+
+        default:
+            break;
+    }
+}
+
 static void kbd_normal_press_handler(const uint8_t key_id)
 {
     st_hid_input_report_t report = {0};
@@ -293,6 +340,7 @@ static void kbd_emit_press_event(const uint8_t key_id, const e_press_type_t pres
             break;
 
         case KBD_LONG_PRESS:
+            kbd_long_press_handler(key_id);
             break;
 
         default:
