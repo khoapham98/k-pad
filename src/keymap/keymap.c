@@ -309,18 +309,19 @@ static void keymap_thread(void * p1, void * p2, void * p3)
             k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
 
             err = keymap_apply_update_packet(&packet);
-
-            const st_hid_input_report_t report_snapshot = s_keymap_reports[packet.key_id];
-
-            k_mutex_unlock(&s_keymap_reports_mutex);
-
             if (err)
             {
+                k_mutex_unlock(&s_keymap_reports_mutex);
+
                 LOG_WRN("Keymap update rejected (key_id %u, err %d)",
                         packet.key_id, err);
             }
             else
             {
+                const st_hid_input_report_t report_snapshot = s_keymap_reports[packet.key_id];
+
+                k_mutex_unlock(&s_keymap_reports_mutex);
+
                 LOG_HEXDUMP_DBG(&report_snapshot,
                                 sizeof(report_snapshot),
                                 sp_settings_keys[packet.key_id]);
