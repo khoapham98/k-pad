@@ -105,8 +105,6 @@ static ssize_t read_input_report(struct bt_conn * p_conn,
                                  const struct bt_gatt_attr * p_attr,
                                  void * p_buf, uint16_t len,
                                  uint16_t offset);
-static void input_report_ccc_changed(const struct bt_gatt_attr * p_attr,
-                                     uint16_t value);
 static ssize_t read_report_ref(struct bt_conn * p_conn,
                                const struct bt_gatt_attr * p_attr,
                                void * p_buf, uint16_t len,
@@ -147,9 +145,6 @@ static uint16_t s_report_descriptor_size;
 
 /* Callback for handling keymap update write data */
 static fp_keymap_update_write_callback_t s_keymap_update_write_callback = NULL;
-
-/* True when the central has enabled notifications for the HID input report */
-static bool s_notify_enabled = false;
 
 /* ========================================================================== */
 /* Private Functions                                                          */
@@ -209,23 +204,6 @@ static ssize_t read_input_report(struct bt_conn * p_conn,
                                  uint16_t offset)
 {
     return bt_gatt_attr_read(p_conn, p_attr, p_buf, len, offset, NULL, 0);
-}
-
-/**
- * @brief Update the input report notification state.
- *
- * @param p_attr Client Characteristic Configuration attribute.
- * @param value New configuration value.
- */
-static void input_report_ccc_changed(const struct bt_gatt_attr * p_attr,
-                                     uint16_t value)
-{
-    ARG_UNUSED(p_attr);
-
-    s_notify_enabled = (value == BT_GATT_CCC_NOTIFY);
-
-    LOG_DBG("Input report notify %s",
-            s_notify_enabled ? "enabled" : "disabled");
 }
 
 /**
@@ -360,7 +338,7 @@ BT_GATT_SERVICE_DEFINE(
         NULL,
         NULL),
     BT_GATT_CCC(
-        input_report_ccc_changed,
+        NULL,
         BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
     BT_GATT_DESCRIPTOR(
         BT_UUID_HIDS_REPORT_REF,
