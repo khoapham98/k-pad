@@ -268,6 +268,11 @@ static ssize_t write_control_point(struct bt_conn * p_conn,
     ARG_UNUSED(offset);
     ARG_UNUSED(flags);
 
+    if ((NULL == p_buf) || (0U == len))
+    {
+        return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
+    }
+
     /* Cast: the control point value is a single byte (0x00 or 0x01) */
     const uint8_t control_point_value = *((const uint8_t *)p_buf);
 
