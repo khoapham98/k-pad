@@ -202,9 +202,9 @@ static int keymap_settings_set(const char * p_name, size_t len,
     /* Settings provides a key name; resolve it to the report-table index */
     const int key_id = keymap_find_key_id(p_name);
 
-    if (APP_KEY_ID_INVALID == key_id)
+    if ((-EINVAL == key_id) || (APP_KEY_ID_INVALID == key_id))
     {
-        LOG_WRN("Skip %s: unknown settings key", p_name);
+        LOG_WRN("Skip unknown settings key");
         return -EINVAL;
     }
 
