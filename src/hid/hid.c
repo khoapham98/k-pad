@@ -137,13 +137,14 @@ uint8_t hid_get_current_transport(void)
 
 int hid_register_keymap_callback(fp_keymap_update_callback_t cb)
 {
-    int err = hid_ble_register_keymap_update_callback(cb);
-    if (err)
+    int ret = hid_ble_register_keymap_update_callback(cb);
+
+    if (0 != ret)
     {
-        LOG_ERR("Failed to register BLE keymap update callback (err %d)", err);
+        LOG_ERR("Failed to register BLE keymap update callback (err %d)", ret);
     }
 
-    return err;
+    return ret;
 }
 
 int hid_send_report(const st_hid_input_report_t report)
@@ -155,17 +156,19 @@ int hid_send_report(const st_hid_input_report_t report)
         return -ENOTSUP;
     }
 
-    int err = s_hid.p_api->send_report(&report, HID_INPUT_REPORT_SIZE_BYTES);
-    if (err)
+    int ret = s_hid.p_api->send_report(&report, HID_INPUT_REPORT_SIZE_BYTES);
+
+    if (0 != ret)
     {
-        return err;
+        return ret;
     }
 
     /* Release the keys with an empty report */
-    err = s_hid.p_api->send_report(&s_release_report, HID_INPUT_REPORT_SIZE_BYTES);
-    if (err)
+    ret = s_hid.p_api->send_report(&s_release_report, HID_INPUT_REPORT_SIZE_BYTES);
+
+    if (0 != ret)
     {
-        return err;
+        return ret;
     }
 
     return 0;
@@ -180,19 +183,21 @@ int hid_setup(void)
         return -ENOTSUP;
     }
 
-    int err = s_hid.p_api->init();
-    if (err)
+    int ret = s_hid.p_api->init();
+
+    if (0 != ret)
     {
-        LOG_ERR("HID transport init failed (err %d)", err);
-        return err;
+        LOG_ERR("HID transport init failed (err %d)", ret);
+        return ret;
     }
 
-    err = s_hid.p_api->set_report_descriptor(s_hid_report_descriptor,
+    ret = s_hid.p_api->set_report_descriptor(s_hid_report_descriptor,
                                              sizeof(s_hid_report_descriptor));
-    if (err)
+
+    if (0 != ret)
     {
-        LOG_ERR("Set report descriptor failed (err %d)", err);
-        return err;
+        LOG_ERR("Set report descriptor failed (err %d)", ret);
+        return ret;
     }
 
     return 0;

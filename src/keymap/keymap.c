@@ -244,10 +244,11 @@ static void keymap_update_write_callback(const void * p_buf, uint16_t len)
 
     memcpy(&packet, p_buf, len);
 
-    int err = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
-    if (err)
+    int ret = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
+
+    if (0 != ret)
     {
-        LOG_WRN("Keymap message queue full, packet dropped (err %d)", err);
+        LOG_WRN("Keymap message queue full, packet dropped (err %d)", ret);
     }
 }
 
@@ -297,24 +298,26 @@ static void keymap_thread(void * p1, void * p2, void * p3)
     {
         st_keymap_update_packet_t packet = {0};
 
-        int err = k_msgq_get(&s_keymap_update_msgq,
+        int ret = k_msgq_get(&s_keymap_update_msgq,
                              &packet,
                              K_FOREVER);
-        if (err)
+
+        if (0 != ret)
         {
-            LOG_ERR("Keymap message queue get failed (err %d)", err);
+            LOG_ERR("Keymap message queue get failed (err %d)", ret);
         }
         else
         {
             k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
 
-            err = keymap_apply_update_packet(&packet);
-            if (err)
+            ret = keymap_apply_update_packet(&packet);
+
+            if (0 != ret)
             {
                 k_mutex_unlock(&s_keymap_reports_mutex);
 
                 LOG_WRN("Keymap update rejected (key_id %u, err %d)",
-                        packet.key_id, err);
+                        packet.key_id, ret);
             }
             else
             {
@@ -326,13 +329,14 @@ static void keymap_thread(void * p1, void * p2, void * p3)
                                 sizeof(report_snapshot),
                                 sp_settings_keys[packet.key_id]);
 
-                err = settings_save_one(sp_settings_keys[packet.key_id],
+                ret = settings_save_one(sp_settings_keys[packet.key_id],
                                         &report_snapshot,
                                         HID_INPUT_REPORT_SIZE_BYTES);
-                if (err)
+
+                if (0 != ret)
                 {
                     LOG_ERR("Save %s failed (err %d)",
-                            sp_settings_keys[packet.key_id], err);
+                            sp_settings_keys[packet.key_id], ret);
                 }
                 else
                 {
@@ -348,16 +352,18 @@ static void keymap_thread(void * p1, void * p2, void * p3)
  */
 static void keymap_init(void)
 {
-    int err = settings_load_subtree("keymap");
-    if (err)
+    int ret = settings_load_subtree("keymap");
+
+    if (0 != ret)
     {
-        LOG_ERR("Load keymap failed (err %d)", err);
+        LOG_ERR("Load keymap failed (err %d)", ret);
     }
 
-    err = hid_register_keymap_callback(keymap_update_write_callback);
-    if (err)
+    ret = hid_register_keymap_callback(keymap_update_write_callback);
+
+    if (0 != ret)
     {
-        LOG_ERR("Register keymap update callback failed (err %d)", err);
+        LOG_ERR("Register keymap update callback failed (err %d)", ret);
     }
 }
 
@@ -375,12 +381,13 @@ int get_hid_report(const uint8_t key_id, const uint8_t timeout_ms,
         return -EINVAL;
     }
 
-    int err = k_mutex_lock(&s_keymap_reports_mutex, K_MSEC(timeout_ms));
-    if (err)
+    int ret = k_mutex_lock(&s_keymap_reports_mutex, K_MSEC(timeout_ms));
+
+    if (0 != ret)
     {
         LOG_ERR("Get HID report failed to lock keymap mutex (key_id %u, err %d)",
-                key_id, err);
-        return err;
+                key_id, ret);
+        return ret;
     }
 
     p_report->modifiers = s_keymap_reports[key_id].modifiers;

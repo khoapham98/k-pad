@@ -131,13 +131,14 @@ static void start_fast_advertise_work_handler(struct k_work * p_work)
         .options      = BT_LE_ADV_OPT_CONN
     };
 
-    int err = bt_le_adv_start(&s_param,
+    int ret = bt_le_adv_start(&s_param,
                               s_advertising_data,
                               ARRAY_SIZE(s_advertising_data),
                               NULL, 0);
-    if (err)
+
+    if (0 != ret)
     {
-        LOG_ERR("Failed to start fast advertising (err %d)", err);
+        LOG_ERR("Failed to start fast advertising (err %d)", ret);
         return;
     }
 
@@ -164,13 +165,14 @@ static void start_slow_advertise_work_handler(struct k_work * p_work)
         .options      = BT_LE_ADV_OPT_CONN
     };
 
-    int err = bt_le_adv_start(&s_param,
+    int ret = bt_le_adv_start(&s_param,
                               s_advertising_data,
                               ARRAY_SIZE(s_advertising_data),
                               NULL, 0);
-    if (err)
+
+    if (0 != ret)
     {
-        LOG_ERR("Failed to start slow advertising (err %d)", err);
+        LOG_ERR("Failed to start slow advertising (err %d)", ret);
         return;
     }
 
@@ -186,10 +188,11 @@ static void stop_advertise_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
 
-    int err = bt_le_adv_stop();
-    if (err)
+    int ret = bt_le_adv_stop();
+
+    if (0 != ret)
     {
-        LOG_ERR("Failed to stop advertising (err %d)", err);
+        LOG_ERR("Failed to stop advertising (err %d)", ret);
         return;
     }
 
@@ -208,10 +211,11 @@ static void unpair_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
 
-    int err = bt_unpair(BT_ID_DEFAULT, NULL);
-    if (err)
+    int ret = bt_unpair(BT_ID_DEFAULT, NULL);
+
+    if (0 != ret)
     {
-        LOG_ERR("Unpair failed (err %d)", err);
+        LOG_ERR("Unpair failed (err %d)", ret);
     }
 }
 
@@ -234,10 +238,11 @@ static void request_connection_param(struct bt_conn * p_conn)
         .timeout      = PRV_BLE_CONNECTION_TIMEOUT
     };
 
-    int err = bt_conn_le_param_update(p_conn, &s_param);
-    if (err)
+    int ret = bt_conn_le_param_update(p_conn, &s_param);
+
+    if (0 != ret)
     {
-        LOG_ERR("Failed to request new connection parameters (err %d)", err);
+        LOG_ERR("Failed to request new connection parameters (err %d)", ret);
         return;
     }
 
@@ -260,7 +265,7 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
     ARG_UNUSED(p_conn);
 #endif /* (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG) */
 
-    if (err)
+    if (0U != err)
     {
 #if (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG)
         LOG_ERR("Failed to connect to %s (err %u)", addr, err);
@@ -396,28 +401,31 @@ int ble_unpair(void)
 
 int ble_init(void)
 {
-    int err = bt_enable(NULL);
-    if (err)
+    int ret = bt_enable(NULL);
+
+    if (0 != ret)
     {
-        LOG_ERR("Failed to initialize Bluetooth (err %d)", err);
-        return err;
+        LOG_ERR("Failed to initialize Bluetooth (err %d)", ret);
+        return ret;
     }
 
-    if (IS_ENABLED(CONFIG_BT_SETTINGS))
+    if (1 == IS_ENABLED(CONFIG_BT_SETTINGS))
     {
-        err = settings_load_subtree("bt");
-        if (err)
+        ret = settings_load_subtree("bt");
+
+        if (0 != ret)
         {
-            LOG_ERR("Failed to load Bluetooth settings (err %d)", err);
+            LOG_ERR("Failed to load Bluetooth settings (err %d)", ret);
         }
     }
 
     bt_conn_cb_register(&s_connection_callback);
 
-    err = bt_conn_auth_info_cb_register(&s_auth_callback);
-    if (err)
+    ret = bt_conn_auth_info_cb_register(&s_auth_callback);
+
+    if (0 != ret)
     {
-        LOG_WRN("Failed to register authentication information callbacks (err %d)", err);
+        LOG_WRN("Failed to register authentication information callbacks (err %d)", ret);
     }
 
     k_work_init(&s_start_fast_advertise_work, start_fast_advertise_work_handler);

@@ -244,13 +244,14 @@ static void kbd_input_callback(struct input_event * p_event, void * p_user_data)
      * Do not block the shared input thread when the raw-event message queue is
      * full.
      */
-    int err = k_msgq_put(&s_kbd_raw_event_msgq, &raw_event, K_NO_WAIT);
-    if (err)
+    int ret = k_msgq_put(&s_kbd_raw_event_msgq, &raw_event, K_NO_WAIT);
+
+    if (0 != ret)
     {
         LOG_WRN("#%u %s event dropped, message queue put failed (%d)",
                 key_id,
                 (true == raw_event.pressed) ? "press" : "release",
-                err);
+                ret);
     }
 }
 
@@ -286,10 +287,11 @@ static void kbd_long_press_handler(const uint8_t key_id)
     {
         case HID_TRANSPORT_BLE:
         {
-            int err = ble_unpair();
-            if (err)
+            int ret = ble_unpair();
+
+            if (0 != ret)
             {
-                LOG_ERR("Failed to request BLE unpair (err %d)", err);
+                LOG_ERR("Failed to request BLE unpair (err %d)", ret);
             }
             break;
         }
@@ -312,17 +314,19 @@ static void kbd_normal_press_handler(const uint8_t key_id)
 {
     st_hid_input_report_t report = {0};
 
-    int err = get_hid_report(key_id, PRV_KBD_GET_HID_REPORT_TIMEOUT_MS, &report);
-    if (err)
+    int ret = get_hid_report(key_id, PRV_KBD_GET_HID_REPORT_TIMEOUT_MS, &report);
+
+    if (0 != ret)
     {
-        LOG_ERR("Get HID report failed for key #%u (err %d)", key_id, err);
+        LOG_ERR("Get HID report failed for key #%u (err %d)", key_id, ret);
         return;
     }
 
-    err = hid_send_report(report);
-    if (err)
+    ret = hid_send_report(report);
+
+    if (0 != ret)
     {
-        LOG_ERR("Send HID report failed for key #%u (err %d)", key_id, err);
+        LOG_ERR("Send HID report failed for key #%u (err %d)", key_id, ret);
     }
 }
 
@@ -521,8 +525,9 @@ static void kbd_thread(void * p1, void * p2, void * p3)
 
         st_kbd_raw_event_t raw_event = {0};
 
-        int err = k_msgq_get(&s_kbd_raw_event_msgq, &raw_event, timeout_ms);
-        if (err)
+        int ret = k_msgq_get(&s_kbd_raw_event_msgq, &raw_event, timeout_ms);
+
+        if (0 != ret)
         {
             /* Check for expired double presses when no raw event is received */
             kbd_handle_expired_double_press(k_uptime_get());
