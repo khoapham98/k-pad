@@ -14,7 +14,8 @@
 #include <zephyr/bluetooth/conn.h>
 #include "ble/ble.h"
 
-LOG_MODULE_REGISTER(ble, LOG_LEVEL_INF);
+#define BLE_LOG_LEVEL    LOG_LEVEL_INF
+LOG_MODULE_REGISTER(ble, BLE_LOG_LEVEL);
 
 /* ========================================================================== */
 /* Private Macros                                                             */
@@ -257,21 +258,21 @@ static void request_connection_param(struct bt_conn * p_conn)
  */
 static void connected_callback(struct bt_conn * p_conn, uint8_t err)
 {
-#if (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG)
+#if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
     bt_addr_le_to_str(bt_conn_get_dst(p_conn), addr, sizeof(addr));
 #else
     ARG_UNUSED(p_conn);
-#endif /* (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG) */
+#endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
 
     if (0U != err)
     {
-#if (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG)
+#if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
         LOG_ERR("Failed to connect to %s (err %u)", addr, err);
 #else
         LOG_ERR("Failed to connect (err %u)", err);
-#endif /* (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG) */
+#endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
         return;
     }
 
@@ -279,11 +280,11 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
 
     k_timer_stop(&s_advertise_timeout_timer);
 
-#if (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG)
+#if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     LOG_INF("Connected %s", addr);
 #else
     LOG_INF("Connected");
-#endif /* (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG) */
+#endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
 }
 
 /**
@@ -296,7 +297,7 @@ static void disconnected_callback(struct bt_conn * p_conn, uint8_t reason)
 {
     k_work_submit(&s_start_fast_advertise_work);
 
-#if (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG)
+#if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
     bt_addr_le_to_str(bt_conn_get_dst(p_conn), addr, sizeof(addr));
@@ -304,7 +305,7 @@ static void disconnected_callback(struct bt_conn * p_conn, uint8_t reason)
     LOG_INF("Disconnected from %s (reason %u)", addr, reason);
 #else
     LOG_INF("Disconnected (reason %u)", reason);
-#endif /* (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG) */
+#endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
 }
 
 /**
@@ -366,7 +367,7 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
 {
     ARG_UNUSED(id);
 
-#if (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG)
+#if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
     bt_addr_le_to_str(p_peer, addr, sizeof(addr));
@@ -374,7 +375,7 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
     LOG_WRN("Bond deleted: %s", addr);
 #else
     LOG_WRN("Bond deleted");
-#endif /* (LOG_CURRENT_LEVEL >= LOG_LEVEL_DBG) */
+#endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
 }
 
 /* ========================================================================== */
