@@ -511,7 +511,12 @@ static void kbd_thread(void * p1, void * p2, void * p3)
     ARG_UNUSED(p2);
     ARG_UNUSED(p3);
 
-    hid_setup();
+    int ret = hid_setup();
+
+    if (0 != ret)    
+    {
+        LOG_ERR("HID setup failed (err %d)", ret);
+    }
 
     while (1)
     {
@@ -525,7 +530,7 @@ static void kbd_thread(void * p1, void * p2, void * p3)
 
         st_kbd_raw_event_t raw_event = {0};
 
-        int ret = k_msgq_get(&s_kbd_raw_event_msgq, &raw_event, timeout_ms);
+        ret = k_msgq_get(&s_kbd_raw_event_msgq, &raw_event, timeout_ms);
 
         if (0 != ret)
         {

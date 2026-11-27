@@ -34,9 +34,16 @@ LOG_MODULE_REGISTER(ble, BLE_LOG_LEVEL);
 
 #define PRV_BLE_FAST_ADVERTISING_DURATION_SEC   (30)                                // 30 s
 
+/* Maximum and minimum retry attempts */
+#define PRV_BLE_WORK_SUBMIT_MIN_RETRY_COUNT     (1U)
+#define PRV_BLE_WORK_SUBMIT_MAX_RETRY_COUNT     (5U)
+
 /* ========================================================================== */
 /* Private Function Prototypes                                                */
 /* ========================================================================== */
+static bool is_work_submit_error(int ret);
+static int submit_work_with_retry(struct k_work * p_work, uint8_t retry_count);
+static int handle_work_submit_error(int err, struct k_work * p_work, uint8_t retry_count);
 static void fast_advertise_timeout_handler(struct k_timer * p_timer);
 static void start_fast_advertise_work_handler(struct k_work * p_work);
 static void start_slow_advertise_work_handler(struct k_work * p_work);
@@ -99,6 +106,116 @@ static K_TIMER_DEFINE(s_advertise_timeout_timer, fast_advertise_timeout_handler,
 /* ========================================================================== */
 
 /**
+ * @brief Check whether a work submission result indicates an error.
+ *
+ * @param ret Result returned by the work submission function.
+ * @return true if submission failed, otherwise false.
+ */
+static bool is_work_submit_error(int ret)
+{
+    /*
+     * Return values 0, 1 and 2 indicate successful submission outcomes:
+     * 0: The work item was already submitted.
+     * 1: The work item was successfully queued.
+     * 2: The running work item was queued for another execution.
+     */
+    if ((0 == ret) || (1 == ret) || (2 == ret))
+    {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Submit a work item, retrying when the workqueue is busy.
+ *
+ * @param p_work Work item to submit.
+ * @param retry_count Maximum number of submission attempts.
+ * @return 0 on successful submission, otherwise a negative error code.
+ */
+static int submit_work_with_retry(struct k_work * p_work, uint8_t retry_count)
+{
+    int ret = -EAGAIN;
+
+    while (retry_count > (uint8_t)0U)
+    {
+        ret = k_work_submit(p_work);
+
+        if (false == is_work_submit_error(ret))
+        {
+            return 0;
+        }
+
+        if (-EBUSY != ret)
+        {
+            return ret;
+        }
+
+        retry_count--;
+    }
+
+    return ret;
+}
+
+/**
+ * @brief Handle a work submission error and retry when appropriate.
+ *
+ * @param err Initial error returned by the work submission function.
+ * @param p_work Work item to submit again when retrying.
+ * @param retry_count Maximum number of retry attempts.
+ * @return 0 on successful submission, otherwise a negative error code.
+ */
+static int handle_work_submit_error(int err, struct k_work * p_work, uint8_t retry_count)
+{
+    if (NULL == p_work)
+    {
+        return -EINVAL;
+    }
+
+    if (retry_count < PRV_BLE_WORK_SUBMIT_MIN_RETRY_COUNT)
+    {
+        retry_count = PRV_BLE_WORK_SUBMIT_MIN_RETRY_COUNT;
+    }
+    if (retry_count > PRV_BLE_WORK_SUBMIT_MAX_RETRY_COUNT)
+    {
+        retry_count = PRV_BLE_WORK_SUBMIT_MAX_RETRY_COUNT;
+    }
+
+    if (-EBUSY == err)
+    {
+        /*
+         * The workqueue may be temporarily busy or the work item may be
+         * cancelling. Retry submission because the condition may change.
+         */
+        err = submit_work_with_retry(p_work, retry_count);
+
+        if (0 != err)
+        {
+            LOG_ERR("Failed to submit work after retry %u time(s) (err %d)",
+                    retry_count, err);
+        }
+    }
+    else if ((-EINVAL == err) || (-ENODEV == err))
+    {
+        /*
+         * -EINVAL: The queue is NULL and the work item has never been run.
+         * -ENODEV: The workqueue has not been started.
+         * Retrying without fixing the underlying state is ineffective.
+         */
+        LOG_ERR("Failed to submit work due to invalid workqueue state (err %d)",
+                err);
+    }
+    else
+    {
+        /* Handle unexpected error codes */
+        LOG_ERR("Unexpected work submission error (err %d)", err);
+    }
+
+    return err;
+}
+
+/**
  * @brief Handle expiration of the fast advertising timeout.
  *
  * @param p_timer Timer that expired.
@@ -109,9 +226,31 @@ static void fast_advertise_timeout_handler(struct k_timer * p_timer)
 
     k_timer_stop(&s_advertise_timeout_timer);
 
-    k_work_submit(&s_stop_advertise_work);
+    int ret = k_work_submit(&s_stop_advertise_work);
 
-    k_work_submit(&s_start_slow_advertise_work);
+    if (true == is_work_submit_error(ret))
+    {
+        ret = handle_work_submit_error(ret, &s_stop_advertise_work, (uint8_t)3U);
+
+        if (0 != ret)
+        {
+            LOG_WRN("Failed to switch to slow advertising (err %d)", ret);
+            return;
+        }
+    }
+
+    ret = k_work_submit(&s_start_slow_advertise_work);
+
+    if (true == is_work_submit_error(ret))
+    {
+        ret = handle_work_submit_error(ret, &s_start_slow_advertise_work, (uint8_t)3U);
+
+        if (0 != ret)
+        {
+            LOG_WRN("Failed to switch to slow advertising (err %d)", ret);
+            return;
+        }
+    }
 
     LOG_INF("Switch to slow advertising");
 }
@@ -261,7 +400,15 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
 #if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
-    bt_addr_le_to_str(bt_conn_get_dst(p_conn), addr, sizeof(addr));
+    int formatted_bytes = bt_addr_le_to_str(bt_conn_get_dst(p_conn), addr, sizeof(addr));
+
+    bool is_addr_str_valid = false;
+
+    if ((formatted_bytes > 0) && (formatted_bytes < BT_ADDR_LE_STR_LEN))
+    {
+        is_addr_str_valid = true;
+    }
+
 #else
     ARG_UNUSED(p_conn);
 #endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
@@ -269,19 +416,44 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
     if (0U != err)
     {
 #if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
-        LOG_ERR("Failed to connect to %s (err %u)", addr, err);
+        if (true == is_addr_str_valid)
+        {
+            LOG_ERR("Failed to connect to %s (err %u)", addr, err);
+        }
+        else
+        {
+            LOG_ERR("Failed to connect (err %u)", err);
+        }
 #else
         LOG_ERR("Failed to connect (err %u)", err);
 #endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
         return;
     }
 
-    k_work_submit(&s_stop_advertise_work);
+    int ret = k_work_submit(&s_stop_advertise_work);
+
+    if (true == is_work_submit_error(ret))
+    {
+        ret = handle_work_submit_error(ret, &s_stop_advertise_work, (uint8_t)3U);
+
+        if (0 != ret)
+        {
+            LOG_WRN("Failed to stop advertising (err %d)", ret);
+            return;
+        }
+    }
 
     k_timer_stop(&s_advertise_timeout_timer);
 
 #if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
-    LOG_INF("Connected %s", addr);
+    if (true == is_addr_str_valid)
+    {
+        LOG_INF("Connected %s", addr);
+    }
+    else
+    {
+        LOG_INF("Connected");
+    }
 #else
     LOG_INF("Connected");
 #endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
@@ -295,14 +467,31 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
  */
 static void disconnected_callback(struct bt_conn * p_conn, uint8_t reason)
 {
-    k_work_submit(&s_start_fast_advertise_work);
+    int ret = k_work_submit(&s_start_fast_advertise_work);
+
+    if (true == is_work_submit_error(ret))
+    {
+        ret = handle_work_submit_error(ret, &s_start_fast_advertise_work, (uint8_t)3U);
+
+        if (0 != ret)
+        {
+            LOG_WRN("Failed to start fast advertising (err %d)", ret);
+        }
+    }
 
 #if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
-    bt_addr_le_to_str(bt_conn_get_dst(p_conn), addr, sizeof(addr));
+    int formatted_bytes = bt_addr_le_to_str(bt_conn_get_dst(p_conn), addr, sizeof(addr));
 
-    LOG_INF("Disconnected from %s (reason %u)", addr, reason);
+    if ((formatted_bytes > 0) && (formatted_bytes < BT_ADDR_LE_STR_LEN))
+    {
+        LOG_INF("Disconnected from %s (reason %u)", addr, reason);
+    }
+    else
+    {
+        LOG_INF("Disconnected (reason %u)", reason);
+    }
 #else
     LOG_INF("Disconnected (reason %u)", reason);
 #endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
@@ -370,9 +559,16 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
 #if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     char addr[BT_ADDR_LE_STR_LEN] = {0};
 
-    bt_addr_le_to_str(p_peer, addr, sizeof(addr));
+    int formatted_bytes = bt_addr_le_to_str(p_peer, addr, sizeof(addr));
 
-    LOG_WRN("Bond deleted: %s", addr);
+    if ((formatted_bytes > 0) && (formatted_bytes < BT_ADDR_LE_STR_LEN))
+    {
+        LOG_WRN("Bond deleted: %s", addr);
+    }
+    else
+    {
+        LOG_WRN("Bond deleted");
+    }
 #else
     LOG_WRN("Bond deleted");
 #endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
@@ -392,9 +588,14 @@ int ble_unpair(void)
 
     int ret = k_work_submit(&s_unpair_work);
 
-    if ((0 == ret) || (1 == ret) || (2 == ret))
+    if (true == is_work_submit_error(ret))
     {
-        ret = 0;
+        ret = handle_work_submit_error(ret, &s_unpair_work, (uint8_t)4U);
+
+        if (0 != ret)
+        {
+            LOG_WRN("Failed to unpair (err %d)", ret);
+        }
     }
 
     return ret;
@@ -420,7 +621,11 @@ int ble_init(void)
         }
     }
 
-    bt_conn_cb_register(&s_connection_callback);
+    /*
+     * Ignore the return value because an already registered callback
+     * is an acceptable state. Only the predefined callback instance is used.
+     */
+    (void)bt_conn_cb_register(&s_connection_callback);
 
     ret = bt_conn_auth_info_cb_register(&s_auth_callback);
 
@@ -434,7 +639,18 @@ int ble_init(void)
     k_work_init(&s_stop_advertise_work, stop_advertise_work_handler);
     k_work_init(&s_unpair_work, unpair_work_handler);
 
-    k_work_submit(&s_start_fast_advertise_work);
+    ret = k_work_submit(&s_start_fast_advertise_work);
+
+    if (true == is_work_submit_error(ret))
+    {
+        ret = handle_work_submit_error(ret, &s_start_fast_advertise_work, (uint8_t)5U);
+
+        if (0 != ret)
+        {
+            LOG_WRN("Failed to start fast advertising (err %d)", ret);
+            return ret;
+        }
+    }
 
     return 0;
 }

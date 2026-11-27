@@ -208,15 +208,21 @@ static int keymap_settings_set(const char * p_name, size_t len,
         return -EINVAL;
     }
 
-    k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
+    int ret = k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
 
-    memcpy(&s_keymap_reports[key_id], report_buffer, HID_INPUT_REPORT_SIZE_BYTES);
+    if (0 != ret)
+    {
+        LOG_ERR("Failed to lock keymap reports mutex (err %d)", ret);
+        return ret;
+    }
+
+    (void)memcpy(&s_keymap_reports[key_id], report_buffer, HID_INPUT_REPORT_SIZE_BYTES);
 
     LOG_HEXDUMP_DBG(&s_keymap_reports[key_id],
                     HID_INPUT_REPORT_SIZE_BYTES,
                     sp_settings_names[key_id]);
 
-    k_mutex_unlock(&s_keymap_reports_mutex);
+    (void)k_mutex_unlock(&s_keymap_reports_mutex);
 
     return 0;
 }
@@ -242,7 +248,7 @@ static void keymap_update_write_callback(const void * p_buf, uint16_t len)
 
     st_keymap_update_packet_t packet = {0};
 
-    memcpy(&packet, p_buf, len);
+    (void)memcpy(&packet, p_buf, len);
 
     int ret = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
 
@@ -270,9 +276,9 @@ static int keymap_apply_update_packet(const st_keymap_update_packet_t * p_packet
     s_keymap_reports[p_packet->key_id].modifiers = p_packet->modifiers;
     s_keymap_reports[p_packet->key_id].reserved  = HID_RESERVED_BYTE;
 
-    memcpy(s_keymap_reports[p_packet->key_id].keycodes,
-           p_packet->keycodes,
-           sizeof(s_keymap_reports->keycodes));
+    (void)memcpy(s_keymap_reports[p_packet->key_id].keycodes,
+                 p_packet->keycodes,
+                 sizeof(s_keymap_reports->keycodes));
 
     return 0;
 }
@@ -308,13 +314,19 @@ static void keymap_thread(void * p1, void * p2, void * p3)
         }
         else
         {
-            k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
+            ret = k_mutex_lock(&s_keymap_reports_mutex, K_FOREVER);
+
+            if (0 != ret)
+            {
+                LOG_ERR("Failed to lock keymap reports mutex (err %d)", ret);
+                continue;
+            }
 
             ret = keymap_apply_update_packet(&packet);
 
             if (0 != ret)
             {
-                k_mutex_unlock(&s_keymap_reports_mutex);
+                (void)k_mutex_unlock(&s_keymap_reports_mutex);
 
                 LOG_WRN("Keymap update rejected (key_id %u, err %d)",
                         packet.key_id, ret);
@@ -323,7 +335,7 @@ static void keymap_thread(void * p1, void * p2, void * p3)
             {
                 const st_hid_input_report_t report_snapshot = s_keymap_reports[packet.key_id];
 
-                k_mutex_unlock(&s_keymap_reports_mutex);
+                (void)k_mutex_unlock(&s_keymap_reports_mutex);
 
                 LOG_HEXDUMP_DBG(&report_snapshot,
                                 sizeof(report_snapshot),
@@ -393,11 +405,11 @@ int get_hid_report(const uint8_t key_id, const uint8_t timeout_ms,
     p_report->modifiers = s_keymap_reports[key_id].modifiers;
     p_report->reserved  = s_keymap_reports[key_id].reserved;
 
-    memcpy(p_report->keycodes,
-           s_keymap_reports[key_id].keycodes,
-           sizeof(p_report->keycodes));
+    (void)memcpy(p_report->keycodes,
+                 s_keymap_reports[key_id].keycodes,
+                 sizeof(p_report->keycodes));
 
-    k_mutex_unlock(&s_keymap_reports_mutex);
+    (void)k_mutex_unlock(&s_keymap_reports_mutex);
 
     return 0;
 }
