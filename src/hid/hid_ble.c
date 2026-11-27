@@ -23,7 +23,7 @@ LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_WRN);
 /* 128-bit UUID of the keymap GATT service */
 #define PRV_BT_UUID_KEYMAP_SERVICE \
     BT_UUID_DECLARE_128(BT_UUID_128_ENCODE(\
-        0x8f3a0000, 0x7b2c, 0x4d91, 0xa6e4, 0x123456789abc))
+        0x8f3a0000U, 0x7b2c, 0x4d91, 0xa6e4, 0x123456789abc))
 
 /*
  * 128-bit UUID of the write-only characteristic that receives keymap update
@@ -31,7 +31,7 @@ LOG_MODULE_REGISTER(hid_ble, LOG_LEVEL_WRN);
  */
 #define PRV_BT_UUID_KEYMAP_UPDATE \
     BT_UUID_DECLARE_128(BT_UUID_128_ENCODE(\
-        0x8f3a0001, 0x7b2c, 0x4d91, 0xa6e4, 0x123456789abc))
+        0x8f3a0001U, 0x7b2c, 0x4d91, 0xa6e4, 0x123456789abc))
 
 /* ========================================================================== */
 /* Private Type Definitions                                                   */
