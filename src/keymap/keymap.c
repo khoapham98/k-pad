@@ -182,9 +182,9 @@ static int keymap_settings_set(const char * p_name, size_t len,
         return -EINVAL;
     }
 
-    uint8_t report_buffer[HID_INPUT_REPORT_SIZE_BYTES] = {0};
+    st_hid_input_report_t report_buffer = {0};
 
-    const ssize_t bytes_read = read_cb(p_cb_arg, report_buffer, len);
+    const ssize_t bytes_read = read_cb(p_cb_arg, &report_buffer, len);
 
     if (bytes_read < 0)
     {
@@ -216,7 +216,7 @@ static int keymap_settings_set(const char * p_name, size_t len,
         return ret;
     }
 
-    (void)memcpy(&s_keymap_reports[key_id], report_buffer, HID_INPUT_REPORT_SIZE_BYTES);
+    s_keymap_reports[key_id] = report_buffer;
 
     LOG_HEXDUMP_DBG(&s_keymap_reports[key_id],
                     HID_INPUT_REPORT_SIZE_BYTES,
@@ -240,15 +240,22 @@ static int keymap_settings_set(const char * p_name, size_t len,
  */
 static void keymap_update_write_callback(const void * p_buf, uint16_t len)
 {
-    if ((NULL == p_buf) || (len > PRV_KEYMAP_UPDATE_PACKET_SIZE_BYTES))
+    if ((NULL == p_buf) || (PRV_KEYMAP_UPDATE_PACKET_SIZE_BYTES != len))
     {
         LOG_WRN("Drop keymap packet: invalid input (len %u)", len);
         return;
     }
 
+    const uint8_t *           p_data = p_buf;
     st_keymap_update_packet_t packet = {0};
 
-    (void)memcpy(&packet, p_buf, len);
+    packet.key_id    = p_data[0U];
+    packet.modifiers = p_data[1U];
+
+    for (size_t i = 0U; i < ARRAY_SIZE(packet.keycodes); i++)
+    {
+        packet.keycodes[i] = p_data[i + 2U];
+    }
 
     int ret = k_msgq_put(&s_keymap_update_msgq, &packet, K_NO_WAIT);
 
