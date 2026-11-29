@@ -23,7 +23,7 @@ LOG_MODULE_REGISTER(ble, BLE_LOG_LEVEL);
 #define PRV_BLE_MIN_CONNECTION_INTERVAL         (BT_GAP_MS_TO_CONN_INTERVAL(15))    // 15 ms
 #define PRV_BLE_MAX_CONNECTION_INTERVAL         (BT_GAP_MS_TO_CONN_INTERVAL(15))    // 15 ms
 #define PRV_BLE_CONNECTION_TIMEOUT              (BT_GAP_MS_TO_CONN_TIMEOUT(1000))   // 1 s
-#define PRV_BLE_CONNECTION_LATENCY              (0)                                 // No peripheral latency
+#define PRV_BLE_CONNECTION_LATENCY              (0U)                                // No peripheral latency
 
 /* These adv intervals are set according to Apple's guidelines */
 #define PRV_BLE_MIN_FAST_ADVERTISING_INTERVAL   (BT_GAP_MS_TO_ADV_INTERVAL(20))     // 20 ms

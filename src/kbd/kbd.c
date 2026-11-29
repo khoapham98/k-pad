@@ -398,7 +398,7 @@ static void kbd_handle_expired_double_press(const int64_t now_ms)
             const int64_t elapsed_ms = now_ms - s_key_ctx[key_id].release_time_ms;
 
             /* A second press at the timeout limit still counts as a double press */
-            if (elapsed_ms > PRV_KBD_DOUBLE_PRESS_TIMEOUT_MS)
+            if (elapsed_ms > (int64_t)PRV_KBD_DOUBLE_PRESS_TIMEOUT_MS)
             {
                 s_key_ctx[key_id].press_state = KBD_STATE_IDLE;
 
@@ -448,7 +448,7 @@ static void kbd_handle_raw_event(const st_kbd_raw_event_t * p_raw_event)
                 /* Measure long-press duration from press to release */
                 const int64_t held_ms = p_raw_event->timestamp_ms - p_key_ctx->press_time_ms;
 
-                if (held_ms >= PRV_KBD_LONG_PRESS_TIMEOUT_MS)
+                if (held_ms >= (int64_t)PRV_KBD_LONG_PRESS_TIMEOUT_MS)
                 {
                     p_key_ctx->press_state = KBD_STATE_IDLE;
                     kbd_emit_press_event(p_raw_event->key_id, KBD_LONG_PRESS);
@@ -470,7 +470,7 @@ static void kbd_handle_raw_event(const st_kbd_raw_event_t * p_raw_event)
                 const int64_t second_press_delay_ms =
                     p_raw_event->timestamp_ms - p_key_ctx->release_time_ms;
 
-                if (second_press_delay_ms <= PRV_KBD_DOUBLE_PRESS_TIMEOUT_MS)
+                if (second_press_delay_ms <= (int64_t)PRV_KBD_DOUBLE_PRESS_TIMEOUT_MS)
                 {
                     p_key_ctx->press_state = KBD_STATE_IDLE;
                     kbd_emit_press_event(p_raw_event->key_id, KBD_DOUBLE_PRESS);
