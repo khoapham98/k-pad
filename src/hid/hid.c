@@ -183,20 +183,20 @@ int hid_setup(void)
         return -ENOTSUP;
     }
 
-    int ret = s_hid.p_api->init();
-
-    if (0 != ret)
-    {
-        LOG_ERR("HID transport init failed (err %d)", ret);
-        return ret;
-    }
-
-    ret = s_hid.p_api->set_report_descriptor(s_hid_report_descriptor,
-                                             sizeof(s_hid_report_descriptor));
+    int ret = s_hid.p_api->set_report_descriptor(s_hid_report_descriptor,
+                                                 sizeof(s_hid_report_descriptor));
 
     if (0 != ret)
     {
         LOG_ERR("Set report descriptor failed (err %d)", ret);
+        return ret;
+    }
+
+    ret = s_hid.p_api->init();
+
+    if (0 != ret)
+    {
+        LOG_ERR("HID transport init failed (err %d)", ret);
         return ret;
     }
 
