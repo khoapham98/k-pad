@@ -1,7 +1,50 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <zephyr/dt-bindings/input/keymap.h>
 
+/delete-node/ &code_partition;
+/delete-node/ &boot_partition;
+
+&flash0 {
+	/*
+	 * Flash layout for nRF52840 using MCUboot, SoftDevice s140 v7 and UF2
+	 *
+	 * 0x000f4000 UF2 boot partition    (48 KiB)
+	 * 0x000ec000 Storage partition     (32 KiB)
+	 * 0x00093000 Image 1 (secondary)   (356 KiB)
+	 * 0x0003a000 Image 0 (primary)     (356 KiB)
+	 * 0x00027000 MCUboot partition     (76 KiB)
+	 * 0x00000000 SoftDevice s140 v7    (156 KiB)
+	 */
+	partitions {
+		uf2_partition: partition@f4000 {
+			label = "UF2";
+			read-only;
+			reg = <0xf4000 0xc000>;
+		};
+
+		slot1_partition: partition@93000 {
+			label = "image-1";
+			reg = <0x93000 0x59000>;
+		};
+
+		slot0_partition: partition@3a000 {
+			label = "image-0";
+			reg = <0x3a000 0x59000>;
+		};
+
+		boot_partition: partition@27000 {
+			label = "mcuboot";
+			read-only;
+			reg = <0x27000 0x13000>;
+		};
+	};
+};
+
 / {
+	chosen {
+		zephyr,code-partition = &slot0_partition;
+	};
+
 	kbd_matrix: kbd-matrix {
 		compatible = "gpio-kbd-matrix";
 		row-gpios =
