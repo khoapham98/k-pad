@@ -513,7 +513,7 @@ static void kbd_thread(void * p1, void * p2, void * p3)
 
     int ret = hid_setup();
 
-    if (0 != ret)    
+    if (0 != ret)
     {
         LOG_ERR("HID setup failed (err %d)", ret);
     }
