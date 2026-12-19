@@ -24,7 +24,7 @@ LOG_MODULE_REGISTER(kbd, LOG_LEVEL_DBG);
 /* Private Macros                                                             */
 /* ========================================================================== */
 
-#define PRV_KBD_THREAD_STACK_SIZE_BYTES     (1024U) // KBD thread stack size
+#define PRV_KBD_THREAD_STACK_SIZE_BYTES     (2048U) // KBD thread stack size
 #define PRV_KBD_THREAD_PRIORITY             (9U)    // KBD thread priority
 
 /* Wake-up period of the KBD thread while a key waits for a second press */
