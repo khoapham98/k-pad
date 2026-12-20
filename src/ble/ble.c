@@ -37,6 +37,10 @@ LOG_MODULE_REGISTER(ble, BLE_LOG_LEVEL);
 /* Maximum retry attempts after the initial submission */
 #define PRV_BLE_WORK_SUBMIT_MAX_RETRY_COUNT     (5U)
 
+/* Atomic slow advertising state values */
+#define PRV_BLE_SLOW_ADVERTISING_NOT_ALLOWED    ((atomic_val_t)0)
+#define PRV_BLE_SLOW_ADVERTISING_ALLOWED        ((atomic_val_t)1)
+
 /* ========================================================================== */
 /* Private Function Prototypes                                                */
 /* ========================================================================== */
@@ -98,6 +102,14 @@ static struct k_work s_unpair_work;
  * period expires.
  */
 static K_TIMER_DEFINE(s_advertise_timeout_timer, fast_advertise_timeout_handler, NULL);
+
+/*
+ * Controls whether slow advertising may start after the fast advertising
+ * period expires.
+ * 1: Slow advertising is allowed.
+ * 0: Slow advertising is not allowed.
+ */
+static atomic_t s_slow_advertise_allowed = ATOMIC_INIT(PRV_BLE_SLOW_ADVERTISING_NOT_ALLOWED);
 
 /* ========================================================================== */
 /* Private Functions                                                          */
@@ -207,6 +219,9 @@ static void start_fast_advertise_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
 
+    (void)atomic_set(&s_slow_advertise_allowed, 
+                     PRV_BLE_SLOW_ADVERTISING_ALLOWED);
+
     static const struct bt_le_adv_param s_param =
     {
         .interval_min = PRV_BLE_MIN_FAST_ADVERTISING_INTERVAL,
@@ -241,6 +256,11 @@ static void start_slow_advertise_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
 
+    if (PRV_BLE_SLOW_ADVERTISING_NOT_ALLOWED == atomic_get(&s_slow_advertise_allowed))
+    {
+        return;
+    }
+
     static const struct bt_le_adv_param s_param =
     {
         .interval_min = PRV_BLE_MIN_SLOW_ADVERTISING_INTERVAL,
@@ -270,6 +290,8 @@ static void start_slow_advertise_work_handler(struct k_work * p_work)
 static void stop_advertise_work_handler(struct k_work * p_work)
 {
     ARG_UNUSED(p_work);
+
+    k_timer_stop(&s_advertise_timeout_timer);
 
     int ret = bt_le_adv_stop();
 
@@ -373,6 +395,11 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
         return;
     }
 
+    (void)atomic_set(&s_slow_advertise_allowed,
+                     PRV_BLE_SLOW_ADVERTISING_NOT_ALLOWED);
+
+    k_timer_stop(&s_advertise_timeout_timer);
+
     int ret = submit_work_with_retry(&s_stop_advertise_work, (uint8_t)3U);
 
     if (0 != ret)
@@ -380,8 +407,6 @@ static void connected_callback(struct bt_conn * p_conn, uint8_t err)
         LOG_WRN("Failed to stop advertising (err %d)", ret);
         return;
     }
-
-    k_timer_stop(&s_advertise_timeout_timer);
 
 #if (BLE_LOG_LEVEL >= LOG_LEVEL_DBG)
     if (true == is_addr_str_valid)
