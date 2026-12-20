@@ -570,6 +570,7 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
         LOG_WRN("Bond deleted");
     }
 #else
+    ARG_UNUSED(p_peer);
     LOG_WRN("Bond deleted");
 #endif /* (BLE_LOG_LEVEL >= LOG_LEVEL_DBG) */
 }
