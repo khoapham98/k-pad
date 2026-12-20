@@ -537,6 +537,45 @@ static void bond_deleted_callback(uint8_t id, const bt_addr_le_t * p_peer)
 /* Public Functions                                                           */
 /* ========================================================================== */
 
+int ble_start_advertising(void)
+{
+    if (false == bt_is_ready())
+    {
+        LOG_ERR("Bluetooth is not ready");
+        return -EAGAIN;
+    }
+
+    int ret = submit_work_with_retry(&s_start_fast_advertise_work, (uint8_t)4U);
+
+    if (0 != ret)
+    {
+        LOG_WRN("Failed to submit fast advertising work (err %d)", ret);
+    }
+
+    return ret;
+}
+
+int ble_stop_advertising(void)
+{
+    if (false == bt_is_ready())
+    {
+        LOG_ERR("Bluetooth is not ready");
+        return -EAGAIN;
+    }
+
+    (void)atomic_set(&s_slow_advertise_allowed,
+                     PRV_BLE_SLOW_ADVERTISING_NOT_ALLOWED);
+
+    int ret = submit_work_with_retry(&s_stop_advertise_work, (uint8_t)4U);
+
+    if (0 != ret)
+    {
+        LOG_WRN("Failed to submit stop advertising work (err %d)", ret);
+    }
+
+    return ret;
+}
+
 int ble_unpair(void)
 {
     if (false == bt_is_ready())

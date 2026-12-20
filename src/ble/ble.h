@@ -11,6 +11,20 @@
 /* ========================================================================== */
 
 /**
+ * @brief Queue a request to start fast BLE advertising.
+ *
+ * @return 0 when the advertising request is queued, or a negative error code.
+ */
+int ble_start_advertising(void);
+
+/**
+ * @brief Queue a request to stop BLE advertising.
+ *
+ * @return 0 when the stop request is queued, or a negative error code.
+ */
+int ble_stop_advertising(void);
+
+/**
  * @brief Queue removal of all stored BLE bonds.
  *
  * @return 0 when the unpair request is queued, or a negative error code.
