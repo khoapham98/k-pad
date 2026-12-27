@@ -17,6 +17,7 @@
 #include "keymap/keymap.h"
 #include "kbd/kbd.h"
 #include "ble/ble.h"
+#include "dfu/dfu.h"
 
 LOG_MODULE_REGISTER(kbd, LOG_LEVEL_DBG);
 
@@ -516,6 +517,12 @@ static void kbd_thread(void * p1, void * p2, void * p3)
     if (0 != ret)
     {
         LOG_ERR("HID setup failed (err %d)", ret);
+    }
+    else
+    {
+        LOG_INF("KBD thread initialized successfully");
+
+        dfu_boot_event_post(DFU_BOOT_EVENT_KBD_THREAD_INITIALIZED);
     }
 
     while (1)

@@ -7,6 +7,7 @@
 /* Includes                                                                   */
 /* ========================================================================== */
 #include <zephyr/logging/log.h>
+#include "dfu/dfu.h"
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -15,6 +16,7 @@ LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 /* ========================================================================== */
 int main(void)
 {
+    (void)dfu_init();
 
     return 0;
 }

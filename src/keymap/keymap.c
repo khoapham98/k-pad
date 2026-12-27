@@ -15,8 +15,9 @@
 #include <zephyr/settings/settings.h>
 #include "hid/hid.h"
 #include "app_config.h"
+#include "dfu/dfu.h"
 
-LOG_MODULE_REGISTER(keymap, LOG_LEVEL_WRN);
+LOG_MODULE_REGISTER(keymap, LOG_LEVEL_INF);
 
 /* ========================================================================== */
 /* Private Macros                                                             */
@@ -50,7 +51,7 @@ BUILD_ASSERT(
 /* ========================================================================== */
 /* Private Function Prototypes                                                */
 /* ========================================================================== */
-static void keymap_init(void);
+static int keymap_init(void);
 static void keymap_thread(void * p1, void * p2, void * p3);
 static void keymap_update_write_callback(const void * p_buf, uint16_t len);
 static int keymap_find_key_id(const char * p_name);
@@ -305,7 +306,18 @@ static void keymap_thread(void * p1, void * p2, void * p3)
     ARG_UNUSED(p2);
     ARG_UNUSED(p3);
 
-    keymap_init();
+    int ret = keymap_init();
+
+    if (0 != ret)
+    {
+        LOG_ERR("Keymap setup failed (err %d)", ret);
+    }
+    else
+    {
+        LOG_INF("Keymap thread initialized successfully");
+
+        dfu_boot_event_post(DFU_BOOT_EVENT_KEYMAP_THREAD_INITIALIZED);
+    }
 
     while (1)
     {
@@ -368,14 +380,17 @@ static void keymap_thread(void * p1, void * p2, void * p3)
 
 /**
  * @brief Load keymap settings and register the keymap update callback.
+ *
+ * @return 0 on success, otherwise a negative error code.
  */
-static void keymap_init(void)
+static int keymap_init(void)
 {
     int ret = settings_load_subtree("keymap");
 
     if (0 != ret)
     {
         LOG_ERR("Load keymap failed (err %d)", ret);
+        return ret;
     }
 
     ret = hid_register_keymap_callback(keymap_update_write_callback);
@@ -383,7 +398,10 @@ static void keymap_init(void)
     if (0 != ret)
     {
         LOG_ERR("Register keymap update callback failed (err %d)", ret);
+        return ret;
     }
+
+    return 0;
 }
 
 /* ========================================================================== */
