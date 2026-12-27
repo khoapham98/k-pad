@@ -12,6 +12,7 @@ target_sources(app PRIVATE
     src/keymap/keymap.c
     src/kbd/kbd.c
     src/dfu/dfu.c
+    src/dfu/dfu_ble.c
 )
 
 target_include_directories(app PRIVATE
